@@ -8,7 +8,10 @@ settings.json
 config.json
 operations.json
 price_cache.json
+recommendations.sqlite3*
 dist/
+release/
+runtime/
 
 # Python/runtime files
 .venv/

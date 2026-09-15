@@ -28,11 +28,16 @@ from urllib3.exceptions import InsecureRequestWarning
 from flask import Flask, request, jsonify, send_from_directory, Response
 
 from steam_session import SteamSession, NeedAuth
+from market_recommendations import register_recommendations
+from buff_access import BuffAccess, BuffAccessError
+from contextlib import contextmanager
+import unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # 数据目录：默认在代码同目录；Docker/NAS 可用环境变量 SKINDESK_DATA 指到挂载卷里持久化
 DATA_DIR = os.environ.get("SKINDESK_DATA") or HERE
 os.makedirs(DATA_DIR, exist_ok=True)
+BUFF_ACCESS = BuffAccess(DATA_DIR)
 DATA_FILE = os.path.join(DATA_DIR, "watchlist.json")
 CONFIG_FILE = os.path.join(DATA_DIR, "config.json")
 SETTINGS_FILE = os.path.join(DATA_DIR, "settings.json")
@@ -334,7 +339,28 @@ def _market_name_key(value):
     return " ".join(html.unescape(str(value or "")).split()).casefold()
 
 
-def search_steam_market_candidates(query, selected_appid, start=0, count=10):
+@contextmanager
+def recommendation_steam_lock(cancel=None):
+    if cancel is None:
+        with STEAM_LOCK:
+            yield
+        return
+    while not cancel.is_set():
+        if STEAM_LOCK.acquire(timeout=0.2):
+            break
+    else:
+        raise InterruptedError('扫描已停止')
+    try:
+        if cancel.is_set():
+            raise InterruptedError('扫描已停止')
+        yield
+    finally:
+        STEAM_LOCK.release()
+
+
+def search_steam_market_candidates(query, selected_appid, start=0, count=10,
+                                   language='schinese', cancel=None, request_pause=None,
+                                   force_refresh=False):
     """在用户选定的游戏市场中按名称搜索，并返回标准商品链接。"""
     global MARKET_SEARCH_COOLDOWN_UNTIL
     query = str(query or "").strip()
@@ -342,12 +368,17 @@ def search_steam_market_candidates(query, selected_appid, start=0, count=10):
     start = max(0, int(start))
     count = max(1, min(10, int(count)))
     cache_key = (selected_appid, _market_name_key(query), start, count)
+    language = 'english' if language == 'english' else 'schinese'
+    if language != 'schinese':
+        cache_key += (language,)
+    if cancel is not None and cancel.is_set():
+        raise InterruptedError('扫描已停止')
     cached = MARKET_SEARCH_CACHE.get(cache_key)
-    if cached and time.time() - cached["ts"] <= 60:
+    if not force_refresh and cached and time.time() - cached["ts"] <= 60:
         return cached["results"], cached["total_count"], None, True
     if MARKET_SEARCH_COOLDOWN_UNTIL > time.time():
         retry_after = int(MARKET_SEARCH_COOLDOWN_UNTIL - time.time())
-        if cached:
+        if cached and not force_refresh:
             return cached["results"], cached["total_count"], f"Steam 限流，当前显示缓存结果，约 {retry_after} 秒后可重试", True
         return [], 0, f"Steam 市场搜索限流冷却中，约 {retry_after} 秒后可重试", False
 
@@ -362,46 +393,64 @@ def search_steam_market_candidates(query, selected_appid, start=0, count=10):
         "norender": 1,
         "country": "CN",
         "currency": 23,
-        "l": "schinese",
+        "l": language,
         "appid": selected_appid,
     }
     market_session = STEAM.session if len(STEAM.session.cookies) else SESSION
     try:
+        if request_pause is not None:
+            request_pause()
+        if cancel is not None and cancel.is_set():
+            raise InterruptedError('扫描已停止')
         if market_session is STEAM.session:
-            with STEAM_LOCK:
+            with recommendation_steam_lock(cancel):
                 response = market_session.get(
                     "https://steamcommunity.com/market/search/render/",
                     params=params,
-                    headers={"Referer": "https://steamcommunity.com/market/search"},
-                    timeout=20,
+                    headers={"Referer": "https://steamcommunity.com/market/search",
+                             **({"Cache-Control": "no-cache"} if force_refresh else {})},
+                    timeout=(4, 8) if cancel is not None else 20,
                 )
         else:
             response = market_session.get(
                 "https://steamcommunity.com/market/search/render/",
                 params=params,
-                headers={"Referer": "https://steamcommunity.com/market/search"},
-                timeout=20,
+                headers={"Referer": "https://steamcommunity.com/market/search",
+                         **({"Cache-Control": "no-cache"} if force_refresh else {})},
+                timeout=(4, 8) if cancel is not None else 20,
             )
+        if cancel is not None and cancel.is_set():
+            response.close()
+            raise InterruptedError('扫描已停止')
         if response.status_code == 429:
             MARKET_SEARCH_COOLDOWN_UNTIL = time.time() + 1800
-            if cached:
+            if cached and not force_refresh:
                 return cached["results"], cached["total_count"], "Steam 限流，当前显示缓存结果，30 分钟后可重试", True
             return [], 0, "Steam 市场搜索触发限流，30 分钟后可重试", False
         if response.status_code != 200:
             return [], 0, f"Steam 市场搜索返回 HTTP {response.status_code}", False
         payload = response.json()
+    except InterruptedError:
+        raise
     except Exception as e:
-        if cached:
+        if cached and not force_refresh:
             return cached["results"], cached["total_count"], "Steam 搜索失败，当前显示缓存结果", True
         return [], 0, "Steam 市场搜索失败：" + friendly_steam_error(e), False
 
+    if not isinstance(payload, dict) or payload.get('success') is False or not isinstance(payload.get('results'), list):
+        return [], 0, 'Steam 搜索返回了异常内容，不能判定为空库存或无商品', False
+    observed_at = time.time()
     results = []
     seen = set()
     for row in payload.get("results") or []:
+        if not isinstance(row, dict):
+            continue
         description = row.get("asset_description") or {}
+        if not isinstance(description, dict):
+            continue
         appid = _positive_appid(description.get("appid") or row.get("appid"))
         market_hash_name = str(
-            row.get("hash_name") or description.get("market_hash_name") or ""
+            row.get("hash_name") or row.get("market_hash_name") or description.get("market_hash_name") or ""
         ).strip()
         if appid != selected_appid or not market_hash_name or (appid, market_hash_name) in seen:
             continue
@@ -421,11 +470,12 @@ def search_steam_market_candidates(query, selected_appid, start=0, count=10):
             "image": ("https://community.fastly.steamstatic.com/economy/image/" + icon) if icon else "",
             "sell_listings": row.get("sell_listings"),
             "sell_price": sell_price,
-            "sell_price_text": row.get("sell_price_text") or (f"¥{sell_price:.2f}" if sell_price is not None else ""),
+            "sell_price_text": row.get("sell_price_text") or "",
+            "observed_at": observed_at,
         })
     total_count = int(payload.get("total_count") or len(results))
     MARKET_SEARCH_CACHE[cache_key] = {
-        "results": results, "total_count": total_count, "ts": time.time()
+        "results": results, "total_count": total_count, "ts": observed_at
     }
     return results, total_count, None, False
 
@@ -630,34 +680,19 @@ def parse_buff_goods_payload(payload, name):
 
 
 def fetch_buff_reference_price(name, appid=None):
-    """读取 BUFF 参考价。只支持 CS2/CSGO，失败不影响 Steam 主价。"""
+    """Only reuse recent BUFF quotes; price refreshes never send BUFF requests."""
     if not CONFIG.get("buff_enabled", True):
         return {}
     appid = int(appid or CONFIG["appid"])
-    if appid != 730:
-        return {}
     try:
-        r = SESSION.get(
-            "https://buff.163.com/api/market/goods",
-            params={
-                "game": "csgo",
-                "page_num": 1,
-                "page_size": 10,
-                "search": name,
-                "sort_by": "price.asc",
-            },
-            headers={
-                "User-Agent": "Mozilla/5.0",
-                "Referer": "https://buff.163.com/market/csgo",
-            },
-            timeout=12,
-        )
-        if r.status_code != 200:
-            return {"buff_error": f"buff_http_{r.status_code}"}
-        row = parse_buff_goods_payload(r.json(), name)
-        return row or {"buff_error": "buff_no_data"}
-    except Exception as e:
-        return {"buff_error": f"buff_{e}"}
+        row = BUFF_ACCESS.cached_quote(name, appid)
+        if not row:
+            return {"buff_error": "buff_cache_only"}
+        return {"buff_price": row["buy_price"],
+                "buff_goods_id": row.get("url", "").rstrip("/").rsplit("/", 1)[-1],
+                "buff_sell_num": row.get("available"), "buff_ts": row["observed_at"]}
+    except BuffAccessError:
+        return {"buff_error": "buff_cache_unavailable"}
 
 
 def attach_buff_reference(result, name, appid):
@@ -971,12 +1006,14 @@ def fetch_new_market_price(name, appid):
         return {"error": str(e)}
 
 
-def fetch_steam_price(name, appid=None):
+def fetch_steam_price(name, appid=None, force_refresh=False, cancel=None,
+                      request_pause=None, include_buff=True):
     appid = int(appid or CONFIG["appid"])
     # 与“添加物品 -> 搜索商品”复用同一个已验证可用的 search/render 数据源。
     # 只接受 appid 和英文市场名完全匹配的结果，避免模糊搜索串价。
     results, _total_count, search_warning, cached = search_steam_market_candidates(
-        name, appid, start=0, count=10
+        name, appid, start=0, count=10, language='schinese',
+        force_refresh=force_refresh, cancel=cancel, request_pause=request_pause
     )
     expected = _market_name_key(name)
     exact = next((row for row in results
@@ -991,6 +1028,8 @@ def fetch_steam_price(name, appid=None):
             "price_currency": 23,
             "price_currency_name": "CNY",
             "source": "market_search_cache" if cached else "market_search_render",
+            "observed_at": exact.get("observed_at") or 0,
+            "raw_price_text": exact.get("sell_price_text") or "",
             "error": None,
         }
         if localized_name and _market_name_key(localized_name) != expected:
@@ -1004,7 +1043,7 @@ def fetch_steam_price(name, appid=None):
         }
         if search_warning:
             result["detail"] = search_warning
-    return attach_buff_reference(result, name, appid)
+    return attach_buff_reference(result, name, appid) if include_buff else result
 
 
 def price_refresher():
@@ -2265,6 +2304,141 @@ def api_market_search():
         "warning": warning,
         "cached": cached,
     }), status
+
+
+def recommendation_steam_search(name, appid, cancel=None, aliases=(), request_pause=None,
+                                fresh_since=None):
+    """Bounded language/page recovery; never remove wear, quality or variant names."""
+    def canonical(value):
+        return ' '.join(unicodedata.normalize('NFC', html.unescape(str(value or ''))).split())
+
+    wanted = canonical(name)
+    wanted_key = wanted.casefold()
+
+    def choose(rows):
+        matching = [row for row in rows if int(row.get('appid') or 0) == int(appid)
+                    and canonical(row.get('market_hash_name')).casefold() == wanted_key]
+        precise = [row for row in matching if canonical(row.get('market_hash_name')) == wanted]
+        if precise:
+            matching = precise
+        elif len({canonical(row.get('market_hash_name')) for row in matching}) > 1:
+            raise ValueError('Steam 返回多个名称近似但身份不同的商品，需到官方商品页核对')
+        valid = []
+        for row in matching:
+            try:
+                price, stamp = float(row.get('sell_price') or 0), float(row.get('observed_at') or 0)
+                stock = row.get('sell_listings')
+                if not 0 < price < float('inf') or not 0 <= time.time() - stamp <= 1800:
+                    continue
+                if fresh_since is not None and stamp < fresh_since:
+                    continue
+                if stock is not None and float(str(stock).replace(',', '')) <= 0:
+                    continue
+            except (ValueError, TypeError):
+                continue
+            text = str(row.get('sell_price_text') or '')
+            if not any(symbol in text for symbol in ('¥', '￥', 'CNY', 'RMB')):
+                continue
+            if any(symbol in text.upper() for symbol in ('JPY', 'GBP', 'USD', '円', '$', '£')):
+                continue
+            valid.append((stamp, price, row))
+        if not valid:
+            return None
+        stamp, price, row = max(valid, key=lambda item: item[0])
+        return {'lowest': price, 'currency': 'CNY', 'name_zh': row.get('name') or '',
+                'observed_at': stamp, 'market_hash_name': row.get('market_hash_name')}
+
+    if cancel is not None and cancel.is_set():
+        raise InterruptedError('扫描已停止')
+    recent_rows = []
+    for key, cache in tuple(MARKET_SEARCH_CACHE.items())[-256:]:
+        if (key[0] == int(appid) and 0 <= time.time() - cache.get('ts', 0) <= 1800
+                and (fresh_since is None or cache.get('ts', 0) >= fresh_since)):
+            recent_rows.extend(dict(row, observed_at=row.get('observed_at') or cache['ts'])
+                               for row in cache.get('results', []))
+    found = choose(recent_rows)
+    if found:
+        return found
+    # Same primary path and Chinese search parameters as the original price table.
+    primary = fetch_steam_price(
+        name, appid, force_refresh=fresh_since is not None, cancel=cancel,
+        request_pause=request_pause, include_buff=False)
+    if cancel is not None and cancel.is_set():
+        raise InterruptedError('扫描已停止')
+    if not primary.get('error'):
+        found = choose([{'appid': int(appid), 'market_hash_name': name,
+                         'name': primary.get('name_zh') or name,
+                         'sell_price': primary.get('lowest'),
+                         'sell_price_text': primary.get('raw_price_text') or '',
+                         'sell_listings': primary.get('volume') or None,
+                         'observed_at': primary.get('observed_at') or 0}])
+        if found:
+            return found
+    if primary.get('detail'):
+        raise ValueError('Steam 最低价查询未成功，历史曲线状态与此独立：' + str(primary['detail']))
+    plans = [(name, 'english', 0)]
+    for alias in aliases:
+        if canonical(alias) and canonical(alias).casefold() != wanted_key:
+            plans.append((alias, 'schinese', 0))
+            break
+    index = 0
+    while index < len(plans) and index < 2:
+        if cancel is not None and cancel.is_set():
+            raise InterruptedError('扫描已停止')
+        query, language, start = plans[index]
+        rows, total, warning, cached = search_steam_market_candidates(
+            query, appid, start=start, count=10, language=language,
+            cancel=cancel, request_pause=request_pause, force_refresh=fresh_since is not None)
+        if cancel is not None and cancel.is_set():
+            raise InterruptedError('扫描已停止')
+        key = (int(appid), _market_name_key(query), start, 10)
+        if language != 'schinese':
+            key += (language,)
+        stamp = (MARKET_SEARCH_CACHE.get(key) or {}).get('ts', 0)
+        found = choose([dict(row, observed_at=row.get('observed_at') or stamp) for row in rows])
+        if found:
+            return found
+        if warning:
+            raise ValueError('Steam 当前报价不可用，未继续补查：' + str(warning))
+        if index == 0 and total > 10:
+            plans.append((name, 'english', 10))
+        index += 1
+    raise ValueError('Steam 在同一游戏内规范化名称并补查英文、可用中文名称及分页后，仍无有效人民币卖单；请打开官方链接核对，未套用其他商品价格')
+
+
+def recommendation_steam_get(url, cancel=None, **kwargs):
+    from market_sources import SourceError
+    with recommendation_steam_lock(cancel):
+        try:
+            if cancel is not None:
+                if cancel.is_set():
+                    raise InterruptedError('扫描已停止')
+                kwargs['timeout'] = (4, 8)
+            # Match the original /api/price_history route's session recovery path.
+            STEAM.ensure_ready()
+            if cancel is not None and cancel.is_set():
+                raise InterruptedError('扫描已停止')
+            response = STEAM.authenticated_get(url, cancel=cancel, **kwargs)
+            if response.status_code not in (403, 429) and STEAM._read_response_needs_login(response):
+                response.close()
+                raise SourceError('SteamSession',
+                                  'Steam 历史读取需要登录，但现有会话自动恢复后仍不可用；'
+                                  '请在主页登录。最低价查询独立，不代表账号被冻结',
+                                  http_status=401)
+            return response
+        except NeedAuth:
+            raise SourceError('SteamSession',
+                              'Steam 历史读取缺少可用登录会话，自动恢复未成功；'
+                              '请在主页登录。最低价查询独立，不代表账号被冻结',
+                              http_status=401) from None
+        except RuntimeError:
+            raise SourceError('SteamSession',
+                              'Steam 会话自动恢复未完成，可能为网络或会话异常；'
+                              '本轮暂不反复续期，最低价查询不受该提示影响') from None
+
+
+register_recommendations(app, DATA_DIR, HERE, recommendation_steam_search, recommendation_steam_get,
+                         buff_access=BUFF_ACCESS, cancellable_steam=True)
 
 
 def main():

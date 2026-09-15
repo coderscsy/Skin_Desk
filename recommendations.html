@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>入手推荐 · Skin Desk</title>
+<script>
+try { document.documentElement.dataset.theme = localStorage.getItem('skindesk_theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); } catch (_) {}
+</script>
+<style>
+:root{color-scheme:dark;--bg:#0b1118;--panel:#151f2b;--panel2:#1c2938;--line:#2a3b4f;--input:#192434;--text:#d7e2ee;--strong:#f2f7fb;--muted:#8da1b6;--accent:#5aa9e6;--wash:rgba(90,169,230,.10);--up:#5fd38d;--down:#ef7d75;--warn:#e7b75f;--shadow:0 14px 40px #0002}
+:root[data-theme=light]{color-scheme:light;--bg:#edf3fa;--panel:#fff;--panel2:#f4f7fc;--line:#d4e0ef;--input:#fff;--text:#34465c;--strong:#152033;--muted:#637b96;--accent:#2463eb;--wash:rgba(36,99,235,.07);--up:#168143;--down:#c43831;--warn:#9b680c;--shadow:0 14px 40px #2543650a}
+*{box-sizing:border-box}body{margin:0;color:var(--text);background:radial-gradient(ellipse at top right,var(--wash),transparent 60%),var(--bg);font:14px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}button,input,select{font:inherit;color:inherit}button,a,input,select{touch-action:manipulation}button,a{ -webkit-tap-highlight-color:transparent}button{cursor:pointer}button:disabled{opacity:.55;cursor:wait}a{color:var(--accent)}.wrap{max-width:1600px;margin:auto;padding:28px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:24px}.brand{letter-spacing:.12em;font-size:12px;color:var(--muted)}h1{font-size:28px;letter-spacing:.02em;margin:4px 0;color:var(--strong)}h2{font-size:18px;margin:0;color:var(--strong)}h3{margin:0;font-size:17px;color:var(--strong)}p{margin:5px 0 14px}.subtitle{color:var(--muted);max-width:780px}.btn{display:inline-flex;justify-content:center;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;background:var(--panel);padding:10px 18px;font-weight:600;text-decoration:none;color:var(--strong);white-space:nowrap}.btn.primary{background:var(--accent);border-color:var(--accent);color:white}.btn.small{font-size:12px;padding:6px 10px}.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.panel{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:20px;margin-bottom:18px;box-shadow:var(--shadow)}.form-grid{display:grid;grid-template-columns:repeat(6,minmax(110px,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:5px;min-width:0}.field label{color:var(--muted);font-size:12px}.field input,.field select{width:100%;min-height:42px;border-radius:8px;border:1px solid var(--line);background:var(--input);padding:8px 11px}.field input:focus,.field select:focus{outline:2px solid var(--accent);outline-offset:1px}.form-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:18px}.muted{color:var(--muted)}.hint{font-size:12px;color:var(--muted)}details{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}summary{cursor:pointer;color:var(--muted)}.advanced{margin-top:12px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}.stat{padding:15px 20px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}.stat span{font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:25px;color:var(--strong);font-variant-numeric:tabular-nums}.status-head{display:flex;justify-content:space-between;gap:16px;margin-bottom:10px;flex-wrap:wrap}.progress{height:5px;background:var(--line);border-radius:8px;overflow:hidden}.progress i{display:block;background:var(--accent);height:100%;width:0;transition:width .35s}.sources{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.badge{padding:4px 10px;border:1px solid var(--line);border-radius:7px;font-size:12px;background:var(--panel2)}.good{color:var(--up)}.bad{color:var(--down)}.warning{color:var(--warn)}.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:15px;flex-wrap:wrap;margin:26px 0 12px}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:20px;animation:appear .3s both;min-width:0}.card:first-child{border-top:3px solid var(--accent)}.card-header{display:flex;gap:12px;align-items:flex-start}.rank{flex-shrink:0;width:32px;height:32px;border-radius:8px;background:var(--wash);color:var(--accent);text-align:center;line-height:32px;font-weight:700}.name{flex:1;min-width:0}.name h3{overflow-wrap:anywhere}.english{font-size:12px;color:var(--muted);overflow-wrap:anywhere}.discount{text-align:right;white-space:nowrap}.discount strong{font-size:26px;color:var(--up)}.discount small{display:block;color:var(--muted)}.prices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.prices span{display:block;font-size:12px;color:var(--muted)}.prices b{font-size:19px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.outcome{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}.outcome strong{display:block;font-size:19px}.reasons{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.reason{color:var(--muted);font-size:11px;padding:3px 7px;border-radius:5px;background:var(--panel2)}.card-footer{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:16px;flex-wrap:wrap}.spark-wrap{position:relative;height:68px;display:flex;align-items:center;background:var(--wash);border-radius:8px}.spark{width:100%;height:65px;touch-action:pan-y}.spark-label{position:absolute;left:8px;top:3px;font-size:10px;color:var(--muted);pointer-events:none}.spark-tip{position:absolute;bottom:4px;right:8px;font-size:11px;background:var(--panel);padding:2px 7px;border-radius:5px;pointer-events:none}.empty{text-align:center;padding:50px 22px;color:var(--muted);border:1px dashed var(--line);border-radius:14px;grid-column:1/-1}.empty strong{display:block;font-size:19px;color:var(--strong);margin-bottom:8px}.table-scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;border-bottom:1px solid var(--line);padding:8px;vertical-align:top}th{color:var(--muted);font-weight:500}#notice{margin-bottom:12px;color:var(--warn);overflow-wrap:anywhere}.formula{display:grid;grid-template-columns:1fr 1fr;gap:20px}.formula b{color:var(--strong)}.formula p{font-size:13px}.connect{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:14px 0}.connect .field{flex:1;min-width:240px}#importFile{display:none}code{color:var(--accent)}@keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}@media(max-width:1000px){.form-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.cards{grid-template-columns:1fr}}@media(max-width:600px){.wrap{padding:16px}.panel,.card{padding:15px}.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,1fr)}.formula{grid-template-columns:1fr}h1{font-size:24px}.prices b{font-size:16px}.discount strong{font-size:22px}.top .tools{width:100%}}
+.buff-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin:16px 0}.buff-grid .tools{margin-top:10px;flex-wrap:wrap}.buff-status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}.buff-status>div{min-width:0;padding:12px;border:1px solid var(--border,#405264);border-radius:10px}.buff-status strong{display:block;font-size:19px;margin-top:5px;overflow-wrap:anywhere}.buff-grid input,.buff-grid select{min-width:0;width:100%;box-sizing:border-box}#buffReason{overflow-wrap:anywhere}#buffProtection{scroll-margin-top:20px}@media(max-width:760px){.buff-grid{grid-template-columns:1fr}.buff-status{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.form-grid.recommendation-filters{grid-template-columns:repeat(12,minmax(0,1fr))}.recommendation-filters>.field{grid-column:span 3}.recommendation-filters>.scenario-field{grid-column:span 4}.stress-reference{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--line);background:var(--panel2);border-radius:8px;margin:12px 0}.stress-reference strong{font-size:17px;font-variant-numeric:tabular-nums}.scenario-details .prices{margin:12px 0}.scenario-details .outcome{margin:10px 0}@media(max-width:1000px){.recommendation-filters>.field{grid-column:span 6}.recommendation-filters>.hold-field{grid-column:1 / -1}}
+.advanced-toggle{display:flex;align-items:center;gap:9px;margin:14px 0 6px;color:var(--strong);font-weight:600;cursor:pointer}.advanced-toggle input{width:17px;height:17px;accent-color:var(--accent)}.field input:disabled{opacity:.5;cursor:not-allowed}
+[hidden]{display:none!important}button:disabled{cursor:not-allowed}#cancel:disabled{cursor:wait}.discount-combo{position:relative}.discount-combo input{padding-right:48px}.combo-toggle{position:absolute;right:0;top:0;bottom:0;width:42px;border:0;border-left:1px solid var(--line);border-radius:0 8px 8px 0;background:var(--panel2);color:var(--text);display:flex;align-items:center;justify-content:center}.combo-toggle svg{width:16px;height:16px}.combo-menu{position:absolute;left:0;right:0;top:calc(100% + 5px);z-index:40;padding:5px;border:1px solid var(--line);border-radius:9px;background:var(--panel);box-shadow:var(--shadow);max-height:240px;overflow-y:auto;overscroll-behavior:contain}.combo-menu button{display:block;width:100%;border:0;border-radius:5px;background:transparent;color:var(--text);padding:8px 10px;text-align:left;cursor:pointer}.combo-menu button:hover,.combo-menu button.is-active{background:var(--wash);color:var(--accent)}.combo-menu button[aria-selected=true]{font-weight:700}.cards .card{content-visibility:auto;contain-intrinsic-size:auto 620px}
+</style>
+<style>
+.spark-wrap{height:196px;margin-top:14px;display:block;overflow:hidden}.spark{display:block;height:196px;width:100%;outline-offset:3px}.spark-label{top:5px;left:10px}.spark-tip{bottom:5px;left:10px;right:auto;max-width:calc(100% - 20px);white-space:normal;font-variant-numeric:tabular-nums}.curve-cursor{pointer-events:none}.curve-axis{font-size:10px;fill:var(--muted)}.curve-assessment{border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:9px;padding:13px;margin-top:14px;background:var(--panel2)}.curve-assessment[data-state=consider]{border-left-color:var(--up)}.curve-assessment[data-state=pending]{border-left-color:var(--accent)}.assessment-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.assessment-head strong{font-size:16px}.curve-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}.curve-metrics span{display:block;font-size:11px;color:var(--muted)}.curve-metrics b{font-size:13px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.assessment-reasons{padding-left:18px;margin:8px 0;font-size:12px}.assessment-reasons li{margin:4px 0}.quote-stamps{font-size:11px;color:var(--muted);display:flex;gap:4px 16px;flex-wrap:wrap;margin:-8px 0 12px}.curve-empty{padding:14px;background:var(--wash);border:1px dashed var(--line);border-radius:8px;color:var(--muted);margin-top:12px;font-size:12px}.history-stamp{font-size:11px;color:var(--muted);margin:5px 0;overflow-wrap:anywhere}@media(max-width:600px){.curve-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.spark-wrap,.spark{height:184px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <div><div class="brand">SKIN DESK / MARKET RESEARCH</div><h1>跨平台入手推荐</h1><p class="subtitle">手动扫描重新获取报价，逐件更新折扣与成交曲线；当前折扣优先，历史趋势辅助判断，不默认增加硬筛选。</p></div>
+    <div class="tools"><button id="theme" class="btn" type="button">切换主题</button><a class="btn" href="/">返回库存与挂单</a></div>
+  </header>
+  <section class="panel">
+    <form id="filters">
+      <div class="form-grid recommendation-filters">
+        <div class="field"><label for="game">当前游戏</label><select id="game" name="appid"><option value="730">CS2</option><option value="570">Dota2</option><option value="252490">Rust</option><option value="440">TF2</option></select></div>
+        <div class="field"><label for="budget">单商品分配预算 ¥</label><input id="budget" name="budget" type="number" min="1" max="10000000" step="1" value="1000" required></div>
+        <div class="field"><label for="minPrice">最低购入单价 ¥</label><input id="minPrice" name="min_price" type="number" min="0.01" max="1000000" step="0.01" value="0.50" required></div>
+        <div class="field"><label for="maxPrice">最高购入单价 ¥</label><input id="maxPrice" name="max_price" type="number" min="0.01" max="1000000" step="0.01" value="500" required></div>
+        <div class="field scenario-field"><label for="discount">当前折扣比例上限（0.1–1）</label><div class="discount-combo"><input id="discount" name="discount_ratio" type="text" inputmode="decimal" value="0.9" placeholder="例如0.85" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="currentDiscountOptions" aria-describedby="currentDiscountHint" required><button class="combo-toggle" type="button" aria-label="展开当前折扣选项" aria-controls="currentDiscountOptions" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><div id="currentDiscountOptions" class="combo-menu" role="listbox" aria-label="当前折扣比例" hidden></div></div><span id="currentDiscountHint" class="hint">0.9 / 9折；支持输入0.85等小数比例。</span></div>
+        <div class="field scenario-field"><label for="stressDiscount">压力折扣比例上限（0.1–1，可选）</label><div class="discount-combo"><input id="stressDiscount" name="stress_discount_ratio" type="text" inputmode="decimal" placeholder="留空不筛选" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="stressDiscountOptions" aria-describedby="stressDiscountHint"><button class="combo-toggle" type="button" aria-label="展开压力折扣选项" aria-controls="stressDiscountOptions" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><div id="stressDiscountOptions" class="combo-menu" role="listbox" aria-label="压力折扣比例" hidden></div></div><span id="stressDiscountHint" class="hint">留空不筛选；选择后会增加历史查询与压力条件。</span></div>
+        <div class="field scenario-field hold-field"><label for="hold">预计持有 / 冷却天数</label><input id="hold" name="hold_days" type="number" min="1" max="14" step="1" value="7" required></div>
+      </div>
+      <details><summary>更多筛选与收益参数（高级筛选默认关闭）</summary>
+        <label class="advanced-toggle"><input id="enableAdvanced" name="advanced_filters" type="checkbox">启用高级筛选：成交量、历史完整度、波动及回撤</label>
+        <p class="hint">每次手动扫描都尝试分析成交曲线，当日已获取的日线可复用。默认不因历史不足、成交量低或波动偏大排除商品；勾选高级筛选或填写压力折扣后，才增加对应硬条件。手续费、余额折价、分析数量和排序不随开关停用。</p>
+        <div class="form-grid advanced">
+        <div class="field"><label for="minDailyVolume">最低真实日均成交量（高级筛选）</label><input id="minDailyVolume" name="min_daily_volume" type="number" min="1" max="10000000" value="20" required disabled></div>
+        <div class="field"><label>Steam 总费率 %（按游戏调整）</label><input name="fee_percent" type="number" min="0" max="30" step="0.1" value="15" required></div>
+        <div class="field"><label>Steam 余额参考折价 %</label><input name="wallet_value" type="number" min="1" max="100" step="0.1" value="75" required></div>
+        <div class="field"><label>额外成交让价 %</label><input name="slippage" type="number" min="0" max="20" step="0.1" value="2" required></div>
+        <div class="field"><label>本次最多分析商品数</label><input name="max_candidates" type="number" min="10" max="100" step="1" value="40" required></div>
+        <div class="field"><label>结果排序</label><select name="rank_mode"><option value="discount">当前情景折扣最低</option><option value="balanced">当前收益、可用历史综合</option><option value="profit">当前单件折价参考收益最高</option></select></div>
+      </div></details>
+      <div class="form-footer"><span class="hint">本轮重新取价，不回退旧报价 · BUFF 最多2次/扫描、6次/小时、24次/滚动24小时 · <a href="#buffProtection">Cookie 与访问保护设置</a></span><div class="tools"><button id="cancel" class="btn" type="button" hidden>停止扫描</button><button id="scan" class="btn primary" type="submit">刷新报价并分析 TOP 10</button></div></div>
+    </form>
+  </section>
+  <div id="notice" role="status" aria-live="polite"></div>
+  <section class="stats"><div class="stat"><span>候选商品</span><strong id="discovered">0</strong></div><div class="stat"><span>已完成分析</span><strong id="completed">0 / 0</strong></div><div class="stat"><span>符合筛选条件</span><strong id="qualified">0</strong></div><div class="stat"><span>榜首当前情景折扣</span><strong id="best">--</strong></div></section>
+  <section class="panel"><div class="status-head"><span id="statusText">选择游戏后开始扫描</span><span id="updated" class="hint"></span></div><div class="progress"><i id="progress"></i></div><div id="sources" class="sources"></div></section>
+  <div class="section-head"><h2>优先研究 · TOP 10</h2><span id="rankDescription" class="hint">默认按当前情景扣费后折扣从低到高排序</span></div>
+  <div id="cards" class="cards"><div class="empty"><strong>等待首轮分析</strong>基础模式需要有效购入报价与 Steam 当前最低售价；历史不足不阻止当前折扣展示。</div></div>
+  <section class="panel" style="margin-top:20px"><details id="excludedDetails" style="margin:0;border:0;padding:0"><summary id="excludedTitle">未入选原因</summary><div class="table-scroll"><table><thead><tr><th>商品</th><th>原因</th><th>处理</th></tr></thead><tbody id="excluded"></tbody></table></div></details></section>
+  <section class="panel" id="buffProtection"><h2>BUFF Cookie 与访问保护</h2><p class="hint">默认 Cookie 模式，不自动使用付费 Token。只在手动扫描时访问 BUFF；打开页面、保存凭据、刷新本地状态和主页面刷新价格均不会请求 BUFF。IGXE 仍使用独立的公开商品数据源。</p>
+    <div class="buff-grid"><div class="field"><label for="buffMode">BUFF 访问方式</label><select id="buffMode"><option value="cookie">Cookie 网页只读查询</option><option value="token">官方 API Token（需相应权限）</option><option value="off">停用 BUFF，只使用其他来源</option></select></div><div class="field"><label>固定保护上限</label><p class="hint">请求串行，结束后至少等待30秒；每扫描最多2次，每小时6次，滚动24小时24次。失败也计数，缓存命中不计数。</p></div></div>
+    <div class="buff-status" aria-live="polite"><div><span class="hint">最近1小时已用</span><strong id="buffHour">-- / 6</strong></div><div><span class="hint">最近24小时已用</span><strong id="buffDay">-- / 24</strong></div><div><span class="hint">访问状态</span><strong id="buffState">读取本地记录</strong></div><div><span class="hint">下一次允许请求</span><strong id="buffNext">--</strong></div></div>
+    <p id="buffReason" class="hint" role="status"></p><p id="buffCacheTime" class="hint"></p>
+    <div class="buff-grid"><div class="field"><label for="buffCookie">BUFF 网页 Cookie（只在部署机器保存，不回显）</label><input id="buffCookie" type="password" autocomplete="off" spellcheck="false" placeholder="粘贴完整 Cookie 值，勿填写 Steam Cookie"><div class="tools"><button id="saveCookie" class="btn" type="button">保存 Cookie 并使用</button><button id="clearCookie" class="btn" type="button">清除 Cookie</button></div><p class="hint">登录 buff.163.com 后，在浏览器开发者工具的网络请求头中查找 Cookie。这里只保存，不联网验证。不要将 Cookie 或数据目录分享给别人。</p></div><div class="field"><label for="buffToken">可选：BUFF 官方价格 API Token</label><input id="buffToken" type="password" autocomplete="off" placeholder="未配置"><div class="tools"><button id="saveToken" class="btn" type="button">保存 Token 并使用</button><button id="clearToken" class="btn" type="button">清除 Token</button><a href="https://buff.163.com/developer/documentation" target="_blank" rel="noopener noreferrer">官方文档</a></div><p class="hint">Cookie 与 Token 不自动互相切换。切换模式、替换凭据及重启程序不会清空请求额度或风控暂停。</p></div></div>
+    <div class="tools"><button id="resumeBuff" class="btn" type="button" disabled>已在官网处理，手动恢复</button><button id="refreshBuff" class="btn" type="button">刷新本地额度状态</button></div>
+    <p class="hint warning">429 或响应提示限流后至少暂停24小时，服务端要求更久则遵守；登录失效、403、验证码或异常跳转立即暂停。恢复按钮不验证账号、不发请求、不清额度。手动扫描请求本轮新报价；额度不足或读取失败时不以旧缓存替代。缓存仅供其他缓存入口参考，平台自身仍可能存在更新延迟。这些限额不是平台认可的安全频率，不能保证不封号；其他设备和浏览器的访问不在本程序计数内。</p>
+    <h2>其他平台与数据补充</h2>
+    <div class="tools"><a class="btn small" href="/api/recommendations/template">下载报价 / 历史模板</a><button id="import" class="btn small" type="button">导入 JSON 数据</button><input id="importFile" type="file" accept="application/json,.json"><span class="hint">最多 2 MB；历史需真实成交价和成交量，无法确认的报价不会入榜。</span></div>
+  </section>
+  <section class="panel"><h2>如何理解推荐</h2><div class="formula">
+    <div><p><b>实际计算：折扣比例 = 购入成本 ÷ Steam 扣费后到手余额。</b><br>例如85元购入、扣费后到手100元，比例为0.85，中文称8.5折。输入使用0.85，不是8.5或85；算法按比例比较，不额外乘10。</p><p>两个折扣框均允许0.1–1的比例，预设每0.05一档，可输入0.83等自定义小数；下拉列表同时显示比例与对应折数。当前默认0.9（9折），压力默认留空。</p><p>压力情景需要足够的真实历史：先取当前最低价、7 天中位价与30天中位价中的较低者，再考虑历史持有期跌幅、波动和额外让价。历史不足时显示暂不可用，不编造压力折扣。</p></div>
+    <div><p><b>余额收益与现金收益分开看。</b><br>Steam 售出所得是钱包余额。折价参考收益按你填写的余额价值换算，未包含任何实际提现渠道费用，也不是已实现现金利润。关闭高级筛选不会免除 Steam 手续费。</p><p>曲线显示近30个已结束UTC日的成交价日度加权中位数与成交量；当天未结束的记录不混入日线，缺失日期不会补零或连成虚假走势。当天已经读取的历史可复用；当前在售报价每轮重新获取，两者时间独立显示。</p><p>“可考虑／建议观望／数据不足”综合7日涨跌、波动、回撤、价位、成交量和持有期压力，不是收益承诺。默认只提示风险，不硬筛掉商品。开启高级筛选后才强制要求至少21天历史（14天持有期要求29天）及其他门槛。实际解锁时间以 Steam 和平台提示为准。</p></div>
+  </div></section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = value => value != null && value !== '' && Number.isFinite(+value) ? '¥' + (+value).toFixed(2) : '--';
+const signedMoney = value => value == null || !Number.isFinite(+value) ? '--' : (+value>=0?'+':'')+money(value);
+const zhe = value => value == null || !Number.isFinite(+value) ? '--' : Number((+value / 10).toFixed(2)) + ' 折';
+const ratioText = value => value == null || !Number.isFinite(+value) ? '--' : String(Number((+value).toFixed(4)));
+const discountText = percent => percent == null ? '--' : ratioText(+percent/100)+' / '+zhe(percent);
+const pct = value => value == null || !Number.isFinite(+value) ? '--' : (+value * 100).toFixed(1) + '%';
+const signedPct = value => value == null ? '--' : (+value>0?'+':'')+pct(value);
+const stampText = value => value ? new Date(value*1000).toLocaleString() : '--';
+const cardSignatures = new WeakMap();
+const safeLink = value => { try { const url=new URL(value); return url.protocol==='https:' ? esc(url.href) : '#'; } catch(_){return '#';} };
+let timer=null, lastReport=null, renderSignature='', generation=0, pollController=null;
+function note(message){$('#notice').textContent=message||'';}
+async function api(path,opts={}){const controller=new AbortController();const external=opts.signal;const abort=()=>controller.abort();if(external?.aborted)abort();else external?.addEventListener('abort',abort,{once:true});const timeout=setTimeout(abort,12000);try{const response=await fetch(path,{...opts,signal:controller.signal,cache:'no-store'});let data;try{data=await response.json();}catch(_){throw Error('后端返回内容异常，请重启启动台后再试');}if(!response.ok)throw Error(data.error||(response.status===409?'另一个扫描正在运行或停止中，请先等待':'请求失败 HTTP '+response.status));return data;}catch(error){if(error.name==='AbortError'&&!external?.aborted)throw Error('本地接口响应超时，请稍后重试；没有自动重试平台请求');throw error;}finally{clearTimeout(timeout);external?.removeEventListener('abort',abort);}}
+function jsonRequest(method,body){return {method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)};}
+const filterMemoryKey='skindesk_recommendation_filters_v1';
+const rememberedForm=$('#filters');
+const rememberedFields=['appid','budget','min_price','max_price','discount_ratio','stress_discount_ratio','hold_days','min_daily_volume','fee_percent','wallet_value','slippage','max_candidates','rank_mode','advanced_filters'];
+let filterSaveTimer=null;
+function saveFilterMemory(){
+  clearTimeout(filterSaveTimer);
+  const fields={};
+  rememberedFields.forEach(name=>{
+    const field=rememberedForm.elements.namedItem(name);
+    if(field)fields[name]=field.type==='checkbox'?field.checked:field.value;
+  });
+  try{localStorage.setItem(filterMemoryKey,JSON.stringify({version:1,fields}));}catch(_){}
+}
+function restoreFilterMemory(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(filterMemoryKey)||'null');
+    if(saved?.version!==1||!saved.fields||typeof saved.fields!=='object')return;
+    rememberedFields.forEach(name=>{
+      const field=rememberedForm.elements.namedItem(name),value=saved.fields[name];
+      if(!field)return;
+      if(field.type==='checkbox'){
+        if(typeof value==='boolean')field.checked=value;
+      }else if(typeof value==='string'&&value.length<=128){
+        if(field.tagName==='SELECT'&&![...field.options].some(option=>option.value===value))return;
+        field.value=value;
+      }
+    });
+  }catch(_){}
+}
+restoreFilterMemory();
+$('#minDailyVolume').disabled=!$('#enableAdvanced').checked;
+rememberedForm.addEventListener('input',()=>{
+  clearTimeout(filterSaveTimer);
+  filterSaveTimer=setTimeout(saveFilterMemory,200);
+});
+rememberedForm.addEventListener('change',saveFilterMemory);
+rememberedForm.addEventListener('submit',saveFilterMemory);
+window.addEventListener('pagehide',saveFilterMemory);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveFilterMemory();});
+const discountCombos=[];
+document.querySelectorAll('.discount-combo').forEach(root=>{
+  const input=root.querySelector('input'),toggle=root.querySelector('.combo-toggle'),menu=root.querySelector('.combo-menu');
+  const optional=!input.required,hint=document.getElementById(input.getAttribute('aria-describedby'));
+  let active=-1;
+  const values=Array.from({length:19},(_,i)=>String(Number(((10+i*5)/100).toFixed(2))));
+  if(optional)values.unshift('');
+  menu.innerHTML=values.map((v,i)=>`<button type="button" tabindex="-1" role="option" id="${menu.id}-${i}" data-value="${v}" aria-selected="false">${v===''?'不筛选 / 清空':ratioText(v)+' / '+zhe(Number(v)*100)}</button>`).join('');
+  const buttons=[...menu.querySelectorAll('button')];
+  function validate(){const text=input.value.trim(),value=Number(text);const valid=text===''?optional:Number.isFinite(value)&&value>=.1&&value<=1;input.setCustomValidity(valid?'':'请输入0.1至1的比例，例如0.85表示8.5折');hint.textContent=!valid?'请输入0.1–1的比例；8.5折应填0.85。':text===''?'压力条件不用于筛选，仍尝试分析成交曲线。':ratioText(value)+' / '+zhe(value*100)+(optional?'；已设置独立压力筛选。':'；按当前扣费后余额筛选。');buttons.forEach(b=>b.setAttribute('aria-selected',String(b.dataset.value===text)));return valid;}
+  function close(){menu.hidden=true;input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');active=-1;}
+  function highlight(index){active=(index+buttons.length)%buttons.length;buttons.forEach((b,i)=>b.classList.toggle('is-active',i===active));input.setAttribute('aria-activedescendant',buttons[active].id);buttons[active].scrollIntoView({block:'nearest'});}
+  function open(){discountCombos.forEach(c=>{if(c.root!==root)c.close();});menu.hidden=false;input.setAttribute('aria-expanded','true');validate();highlight(Math.max(0,buttons.findIndex(b=>b.dataset.value===input.value.trim())));}
+  function select(value){input.value=value;validate();close();input.focus();}
+  toggle.addEventListener('click',()=>{if(menu.hidden){input.focus();open();}else close();});
+  menu.addEventListener('pointerdown',event=>event.preventDefault());
+  menu.addEventListener('click',event=>{const button=event.target.closest('button[data-value]');if(button)select(button.dataset.value);});
+  input.addEventListener('input',validate);
+  input.addEventListener('keydown',event=>{if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();if(menu.hidden)open();else highlight(active+(event.key==='ArrowDown'?1:-1));}else if(event.key==='Enter'&&!menu.hidden){event.preventDefault();select(buttons[active]?.dataset.value??input.value);}else if(event.key==='Escape'){event.preventDefault();close();}else if(event.key==='Tab')close();});
+  root.addEventListener('focusout',event=>{if(!root.contains(event.relatedTarget))close();});
+  discountCombos.push({root,close,validate});validate();
+});
+document.addEventListener('pointerdown',event=>{discountCombos.forEach(c=>{if(!c.root.contains(event.target))c.close();});});
+function renderExcluded(){if(!$('#excludedDetails').open)return;$('#excluded').innerHTML=(lastReport?.excluded||[]).map(r=>`<tr><td>${esc(r.market_hash_name)}</td><td>${esc(r.reason)}</td><td>${r.steam_url?`<a href="${safeLink(r.steam_url)}" target="_blank" rel="noopener noreferrer">到 Steam 核对</a>`:''}</td></tr>`).join('');}
+$('#excludedDetails').addEventListener('toggle',renderExcluded);
+function spark(points,index){
+  if(!points?.length)return '<div class="curve-empty">暂无可展示的成交曲线；报价和曲线状态分开显示，不用当前挂单价伪造成交历史。</div>';
+  const end=(Math.floor(Date.now()/86400000)-1)*86400,start=end-29*86400;
+  const times=points.map((p,i)=>Number.isFinite(+p.time)?+p.time:start+i*(end-start)/Math.max(1,points.length-1));
+  const values=points.map(p=>+p.price),low=Math.min(...values),high=Math.max(...values);
+  const pad=Math.max((high-low)*.1,.01),min=low-pad,range=high-low+2*pad;
+  const x=t=>14+Math.max(0,Math.min(1,(t-start)/(end-start)))*472;
+  const y=v=>106-(v-min)*74/range;
+  const d=values.map((v,i)=>(!i||times[i]-times[i-1]>86400?'M':'L')+x(times[i]).toFixed(1)+','+y(v).toFixed(1)).join(' ');
+  const maxVolume=Math.max(1,...points.map(p=>+p.volume||0));
+  const bars=points.map((p,i)=>{const h=(+p.volume||0)/maxVolume*31;return `<rect x="${(x(times[i])-4).toFixed(1)}" y="${(149-h).toFixed(1)}" width="8" height="${h.toFixed(1)}" rx="1" fill="var(--accent)" opacity=".22"/>`;}).join('');
+  const dots=values.map((v,i)=>`<circle cx="${x(times[i]).toFixed(1)}" cy="${y(v).toFixed(1)}" r="2.2" fill="var(--accent)"/>`).join('');
+  const last=points.at(-1);
+  return `<div class="spark-wrap"><span class="spark-label">30日成交价（线）/ 成交量（柱） · UTC日线 · 悬浮/左右键查看</span><svg class="spark" data-chart="${index}" data-start="${start}" data-end="${end}" data-low="${min}" data-span="${range}" data-selected="${points.length-1}" viewBox="0 0 500 196" preserveAspectRatio="none" role="img" tabindex="0" aria-label="近30日成交价与成交量，可用左右箭头查看各日"><path d="M14 112H486" stroke="var(--line)" stroke-width="1"/>${bars}<path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke"/>${dots}<text x="14" y="28" class="curve-axis">${money(high)}</text><text x="486" y="108" class="curve-axis" text-anchor="end">${money(low)}</text><text x="14" y="164" class="curve-axis">${new Date(start*1000).toISOString().slice(5,10)}</text><text x="486" y="164" class="curve-axis" text-anchor="end">${new Date(end*1000).toISOString().slice(5,10)}</text><g class="curve-cursor" hidden><line y1="29" y2="150" stroke="var(--muted)" stroke-dasharray="3 3"/><circle r="4" fill="var(--accent)" stroke="var(--panel)" stroke-width="2"/></g></svg><span class="spark-tip">${esc(last.day)} · ${money(last.price)} · 成交 ${esc(last.volume)}</span></div>`;
+}
+function assessment(r){
+  const a=r.analysis||{state:'insufficient',label:'数据不足',reasons:['旧榜单没有曲线判断，请手动重新扫描']},m=r.metrics;
+  const position=a.price_position==null?'--':a.price_position>1?'高于历史高点':a.price_position<0?'低于历史低点':pct(a.price_position)+'（低→高）';
+  return `<section class="curve-assessment" data-state="${esc(a.state)}"><div class="assessment-head"><strong class="${a.state==='consider'?'good':a.state==='pending'?'muted':'warning'}">${esc(a.label)}</strong><span class="hint">${a.hold_days||lastReport?.options?.hold_days||7}天持有期 · 历史风险参考</span></div><div class="curve-metrics"><div><span>近7日成交价涨跌</span><b>${signedPct(m?.change7)}</b></div><div><span>日度波动</span><b>${pct(m?.volatility)}</b></div><div><span>30日内最大回撤</span><b>${pct(m?.drawdown)}</b></div><div><span>当前卖价所在区间</span><b>${position}</b></div><div><span>相比30日成交中位价</span><b>${signedPct(a.premium30)}</b></div><div><span>近7日 / 前7日成交量</span><b>${m?.volume_ratio7==null?'--':Number(m.volume_ratio7).toFixed(2)+'倍'}</b></div></div><ul class="assessment-reasons">${(a.reasons||[]).map(reason=>`<li>${esc(reason)}</li>`).join('')}</ul>${a.break_even_price!=null?`<p class="hint">余额回本所需买家售价 ${money(a.break_even_price)}；相对当前挂单价的回本跌幅空间 ${signedPct(a.break_even_drop)}（不含额外让价，不是保本保证）。</p>`:''}<p class="hint">结论只辅助判断，不默认排除商品；最低挂单不保证成交，历史走势不保证未来收益。</p></section>`;
+}
+function renderCards(rows,report){
+  if(!rows.length){$('#cards').innerHTML=`<div class="empty"><strong>${report.state==='running'?'正在收集数据与筛选':'暂无符合条件的商品'}</strong>查看平台状态与未入选原因。默认不强制历史筛选；可放宽价格或折扣条件。无有效当前报价时不会凑满十名。</div>`;return;}
+  const now=Date.now()/1000;
+  const markup=rows.map((r,i)=>{
+    const stale=now-r.observed_at>1800;
+    const currentProfit=r.current_wallet_profit??(+r.steam_net-r.buy_price);
+    const currentRoi=r.current_wallet_roi??(currentProfit/r.buy_price*100);
+    const currentCash=r.current_cash_profit??(+r.steam_net*(report.options?.wallet_value??75)/100-r.buy_price);
+    const currentBatch=r.current_batch_wallet_profit??(currentProfit*r.suggested_qty);
+    const stressDiscount=r.stress_discount??r.discount;
+    const stressText=stressDiscount==null?(r.conservative_net==null?'暂无足够历史':'无法覆盖手续费'):discountText(stressDiscount);
+    return `<article class="card" data-name="${esc(r.market_hash_name)}"><div class="card-header"><span class="rank">${String(i+1).padStart(2,'0')}</span><div class="name"><h3>${esc(r.name_zh)}</h3><div class="english">${esc(r.market_hash_name)}</div></div><div class="discount"><strong>${ratioText(r.current_discount_ratio??r.current_discount/100)}</strong><small>${zhe(r.current_discount)} · 当前折扣比例</small></div></div>
+    <div class="prices"><div><span>${esc(r.platform)} 购入价</span><b>${money(r.buy_price)}</b></div><div><span>Steam 当前最低</span><b>${money(r.steam_lowest)}</b></div><div><span>当前扣费后余额</span><b>${money(r.steam_net)}</b></div></div>
+    <div class="quote-stamps"><span>购入价采集：${esc(stampText(r.buy_retrieved_at||r.buy_observed_at||r.observed_at))}</span><span>Steam查询：${esc(stampText(r.steam_observed_at||r.observed_at))}</span></div>
+    <div class="outcome"><div><span class="hint">当前每件余额收益</span><strong class="${currentProfit>=0?'good':'bad'}">${currentProfit>=0?'+':''}${money(currentProfit)}</strong><span class="hint">当前收益率 ${(+currentRoi).toFixed(1)}%</span></div><div><span class="hint">当前折价参考收益</span><strong class="${currentCash>=0?'good':'bad'}">${currentCash>=0?'+':''}${money(currentCash)}</strong><span class="hint">余额价值按 ${report.options?.wallet_value??75}% 估计</span></div></div>
+    <div class="stress-reference"><span class="hint">压力情景折扣 · 风险参考</span><strong class="warning">${stressText}</strong></div>
+    <details class="scenario-details"><summary>展开压力情景收益与计算</summary><div class="prices"><div><span>压力情景买家售价</span><b>${money(r.conservative_price)}</b></div><div><span>压力情景扣费后余额</span><b>${money(r.conservative_net)}</b></div><div><span>压力情景折扣</span><b>${stressText}</b></div></div><div class="outcome"><div><span class="hint">压力情景每件余额收益</span><strong class="${r.wallet_profit==null?'muted':r.wallet_profit>=0?'good':'bad'}">${signedMoney(r.wallet_profit)}</strong></div><div><span class="hint">压力情景折价参考收益</span><strong class="${r.cash_profit==null?'muted':r.cash_profit>=0?'good':'bad'}">${signedMoney(r.cash_profit)}</strong></div></div><p class="hint">${r.stress_unavailable_reason?esc(r.stress_unavailable_reason)+'；暂无可用压力估计。':'按持有期历史跌幅、波动及额外让价估计，不代表未来成交价。'}压力框留空时，这一折扣不用于排除商品。</p></details>
+    ${assessment(r)}${spark(r.curve_points??r.metrics?.sparkline,i)}<p class="history-stamp">${esc(r.history_refresh_note||'历史查询状态未知')}${r.history_fetched_at?' · 历史读取 '+esc(stampText(r.history_fetched_at)):''}${r.analysis?.latest_day?' · 最近有效日 '+esc(r.analysis.latest_day)+' UTC':''}</p><div class="reasons">${r.reasons.map(v=>`<span class="reason">${esc(v)}</span>`).join('')}${r.metrics?`<span class="reason">最大回撤 ${pct(r.metrics.drawdown)}</span>`:''}</div>
+    ${(r.risk_notes||[]).length?`<p class="hint warning">${r.risk_notes.map(esc).join('；')}</p>`:''}
+    <details><summary>各平台报价、数量上限与计算细节</summary><table><thead><tr><th>来源</th><th>购入价</th><th>报价时间</th></tr></thead><tbody>${r.quotes.map(q=>`<tr><td>${esc(q.platform)}</td><td>${money(q.buy_price)}</td><td>${esc(new Date(q.observed_at*1000).toLocaleString())}</td></tr>`).join('')}</tbody></table><p class="hint">当前手续费后折扣：${zhe(r.current_discount)}；当前扣费后余额：${money(r.steam_net)}。历史来源：${esc(r.history_source)}。</p><p class="hint">单商品预算下建议不超过 ${r.suggested_qty} 件，成本 ${money(r.batch_cost)}，当前情景余额收益 ${money(currentBatch)}；压力情景余额收益另为 ${money(r.batch_wallet_profit)}。${esc(r.quantity_note||'数量受日均成交量1%及已知库存限制；库存未知按1件。')}各卡片分别计算，不能把十张卡预算直接相加。</p></details>
+    <div class="card-footer"><span class="hint ${stale||report.persisted?'warning':''}">${stale?'报价已过30分钟，请重新扫描':report.persisted?'历史扫描记录，点击扫描重新取价':r.fresh_quotes?'本轮采集报价；平台自身可能有更新延迟':'历史参考报价，请重新扫描'}</span><div class="tools"><a class="btn small" href="${safeLink(r.buy_url)}" target="_blank" rel="noopener noreferrer">查看购入平台</a><a class="btn small" href="${safeLink(r.steam_url)}" target="_blank" rel="noopener noreferrer">Steam 商品</a></div></div></article>`;
+  }).join('');
+  const host=$('#cards'),previous=new Map([...host.querySelectorAll('.card')].map(node=>[node.dataset.name,node]));
+  const template=document.createElement('template');template.innerHTML=markup;
+  const wanted=[...template.content.children].map((node,i)=>{
+    const old=previous.get(node.dataset.name),signature=JSON.stringify([rows[i],i,report.persisted,report.options?.wallet_value,now-rows[i].observed_at>1800]);
+    if(old&&cardSignatures.get(old)===signature)return old;
+    if(old){const opens=[...old.querySelectorAll('details')].map(d=>d.open);node.querySelectorAll('details').forEach((d,n)=>d.open=!!opens[n]);const oldChart=old.querySelector('[data-chart]'),newChart=node.querySelector('[data-chart]');if(oldChart&&newChart){newChart.dataset.selected=oldChart.dataset.selected;showChartPoint(newChart,+newChart.dataset.selected);if(document.activeElement===oldChart)requestAnimationFrame(()=>newChart.focus({preventScroll:true}));}}
+    cardSignatures.set(node,signature);return node;
+  });
+  const keep=new Set(wanted);[...host.children].forEach(node=>{if(!keep.has(node))node.remove();});
+  let cursor=host.firstChild;wanted.forEach(node=>{if(node===cursor)cursor=cursor.nextSibling;else host.insertBefore(node,cursor);});
+}
+function render(report){
+  lastReport=report;
+  const running=report.state==='running'||report.state==='stopping';
+  $('#scan').disabled=running;$('#cancel').hidden=!running;$('#game').disabled=running;
+  $('#cancel').disabled=report.state==='stopping';$('#cancel').textContent=report.state==='stopping'?'停止中…':'停止扫描';
+  $('#discovered').textContent=report.discovered||0;$('#completed').textContent=`${report.completed||0} / ${report.total||0}`;
+  $('#qualified').textContent=report.qualified??report.results?.length??0;$('#best').textContent=discountText(report.results?.[0]?.current_discount);
+  const legacy=report.state!=='idle'&&(report.pricing_basis!=='current'||report.filter_version!==4);
+  const ranks={discount:'按当前情景扣费后折扣从低到高排序',balanced:'按当前收益、流动性与回撤综合排序',profit:'按当前单件折价参考收益从高到低排序'};
+  $('#rankDescription').textContent=legacy?'历史榜单沿用旧筛选口径；重新手动扫描后使用当前设置':ranks[report.options?.rank_mode||'discount']+' · '+(report.options?.advanced_filters?'高级筛选已开启':'高级筛选未开启');
+  $('#statusText').textContent=report.message||'选择游戏后开始扫描';
+  $('#updated').textContent=report.updated_at?'分析时间 '+new Date(report.updated_at*1000).toLocaleString():'';
+  $('#progress').style.width=(report.total?Math.round(report.completed/report.total*100):0)+'%';
+  $('#sources').innerHTML=(report.sources||[]).map(s=>`<span class="badge ${s.ok?'good':'warning'}" title="${esc(s.message)}">${esc(s.platform)} · ${s.ok?s.count+' 条':'暂不可用'} · ${esc(s.message)}</span>`).join('');
+  renderBuff(report.buff_access);
+  const sig=JSON.stringify([report.id,report.results_revision??report.updated_at??0,report.results?.length?true:report.state]);
+  if(sig!==renderSignature){renderSignature=sig;renderCards(report.results||[],report);}
+  $('#excludedTitle').textContent=`未入选原因（${report.excluded?.length||0}）`;renderExcluded();
+}
+async function refresh(){
+  clearTimeout(timer);if(document.hidden)return;const version=++generation;const game=$('#game').value;
+  pollController?.abort();pollController=new AbortController();
+  const after=lastReport?.revision_token?'&after_revision='+encodeURIComponent(lastReport.revision_token):'';
+  try{const data=await api('/api/recommendations?appid='+game+after,{signal:pollController.signal});if(version!==generation)return;if(data.unchanged){renderBuff(data.buff_access);}else render(data);if(data.state==='running'||data.state==='stopping')timer=setTimeout(refresh,1000);}catch(error){if(version!==generation||error.name==='AbortError')return;note(error.message);if(lastReport?.state==='running'||lastReport?.state==='stopping')timer=setTimeout(refresh,3000);else{$('#scan').disabled=false;$('#game').disabled=false;}}
+}
+$('#enableAdvanced').addEventListener('change',()=>{$('#minDailyVolume').disabled=!$('#enableAdvanced').checked;});
+$('#filters').addEventListener('submit',async event=>{event.preventDefault();discountCombos.forEach(c=>c.validate());if(!event.target.reportValidity())return;note('');const body={};new FormData(event.target).forEach((v,k)=>{if(k==='advanced_filters')return;if(k==='rank_mode')body[k]=v;else if(k==='discount_ratio'||k==='stress_discount_ratio')body[k]=v.trim()===''?null:Number(v);else body[k]=+v;});body.advanced_filters=$('#enableAdvanced').checked;$('#scan').disabled=true;try{await api('/api/recommendations/scan',jsonRequest('POST',body));lastReport=null;await refresh();}catch(error){note(error.message);$('#scan').disabled=false;}});
+$('#cancel').addEventListener('click',async()=>{const button=$('#cancel');button.disabled=true;button.textContent='停止中…';clearTimeout(timer);++generation;pollController?.abort();try{const result=await api('/api/recommendations/cancel',jsonRequest('POST',{job_id:lastReport?.id}));if(lastReport)render({...lastReport,...result,revision_token:null});note('停止指令已提交，不再发起后续请求；已发送的请求收尾后结束。');await refresh();}catch(error){note(error.message);button.disabled=false;button.textContent='停止扫描';refresh();}});
+$('#game').addEventListener('change',()=>{renderSignature='';lastReport=null;note('');refresh();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(timer);++generation;pollController?.abort();}else refresh();});
+window.addEventListener('pagehide',()=>{clearTimeout(timer);pollController?.abort();});
+$('#theme').addEventListener('click',()=>{const t=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=t;try{localStorage.setItem('skindesk_theme',t);}catch(_){}});
+window.addEventListener('storage',event=>{if(event.key==='skindesk_theme')document.documentElement.dataset.theme=event.newValue||'dark';});
+function renderBuff(state){
+  if(!state)return;
+  if(document.activeElement!==$('#buffMode'))$('#buffMode').value=state.mode;
+  $('#buffHour').textContent=state.hourly_used+' / '+state.hour_limit;$('#buffDay').textContent=state.daily_used+' / '+state.day_limit;
+  const configured=state.mode==='cookie'?state.has_cookie:state.has_token;
+  $('#buffState').textContent=state.mode==='off'?'已停用':state.paused?'已暂停':!configured?'待配置凭据':state.daily_used>=state.day_limit||state.hourly_used>=state.hour_limit?'额度已用完':'仅手动访问';
+  $('#buffNext').textContent=state.needs_manual_resume?'等待手动恢复':state.mode==='off'||!configured?'--':state.next_allowed_at>state.server_time+1?new Date(state.next_allowed_at*1000).toLocaleString():'可手动扫描';
+  $('#buffReason').textContent=state.reason?(state.reason+(state.paused_until>state.server_time?'；最早恢复时间 '+new Date(state.paused_until*1000).toLocaleString():'')):'手动扫描重新获取报价，额度不足就停止该来源；这里只显示本程序共享数据目录内的访问记录。';
+  $('#buffCacheTime').textContent=state.last_success_at?'最近一次成功采集：'+new Date(state.last_success_at*1000).toLocaleString()+'。缓存供其他入口参考，手动扫描不回退旧报价。':'尚无成功采集记录；保存 Cookie 不会触发验证请求。';
+  $('#buffCookie').placeholder=state.has_cookie?'已保存，输入新 Cookie 可替换（不回显）':'粘贴完整 Cookie 值，勿填写 Steam Cookie';
+  $('#buffToken').placeholder=state.has_token?'已保存，仅 Token 模式使用（不回显）':'未配置，可使用 Cookie 模式';
+  $('#resumeBuff').disabled=!state.needs_manual_resume||state.paused_until>state.server_time;
+}
+let buffStatusPending=false;
+async function refreshBuffStatus(silent=false){if(buffStatusPending)return;buffStatusPending=true;try{renderBuff(await api('/api/recommendations/buff'));}catch(error){if(!silent)note(error.message);}finally{buffStatusPending=false;}}
+async function saveBuff(body,message){const result=await api('/api/recommendations/credentials',jsonRequest('PUT',body));renderBuff(result.buff_access);note(message+' 额度和暂停状态保持不变，未向 BUFF 发送请求。');}
+$('#buffMode').addEventListener('change',async()=>{try{await saveBuff({buff_mode:$('#buffMode').value},'访问方式已保存。');}catch(error){note(error.message);await refreshBuffStatus(true);}});
+$('#saveCookie').addEventListener('click',async()=>{const cookie=$('#buffCookie').value.trim();if(!cookie){note('请输入 BUFF Cookie，保存不会联网验证。');return;}try{await saveBuff({buff_cookie:cookie,buff_mode:'cookie'},'Cookie 已保存在部署机器，手动扫描时使用。');$('#buffCookie').value='';}catch(error){note(error.message);}});
+$('#clearCookie').addEventListener('click',async()=>{try{await saveBuff({buff_cookie:''},'已清除 Cookie。');$('#buffCookie').value='';}catch(error){note(error.message);}});
+$('#saveToken').addEventListener('click',async()=>{const token=$('#buffToken').value.trim();if(!token){note('请输入 BUFF 官方价格 API Token。');return;}try{await saveBuff({buff_token:token,buff_mode:'token'},'Token 已保存，下次手动扫描使用官方接口。');$('#buffToken').value='';}catch(error){note(error.message);}});
+$('#clearToken').addEventListener('click',async()=>{try{await saveBuff({buff_token:''},'已清除 Token。');$('#buffToken').value='';}catch(error){note(error.message);}});
+$('#refreshBuff').addEventListener('click',()=>refreshBuffStatus());
+$('#resumeBuff').addEventListener('click',async()=>{if(!confirm('确认已在 BUFF 官网处理登录或验证问题？恢复不清空额度，也不会立即请求 BUFF。'))return;try{renderBuff(await api('/api/recommendations/buff/resume',jsonRequest('POST',{confirm:true})));note('已解除手动暂停；仍须手动扫描，访问额度和30秒间隔继续生效。');}catch(error){note(error.message);}});
+setInterval(()=>{if(!document.hidden&&lastReport?.state!=='running'&&lastReport?.state!=='stopping')refreshBuffStatus(true);},15000);
+$('#import').addEventListener('click',()=>$('#importFile').click());
+$('#importFile').addEventListener('change',async event=>{const file=event.target.files[0];if(!file)return;try{if(file.size>2*1024*1024)throw Error('文件不得超过2MB');const body=JSON.parse(await file.text());const result=await api('/api/recommendations/import',jsonRequest('POST',body));note(`已导入 ${result.quotes} 条报价、${result.histories} 份历史；点击扫描重新分析。`);}catch(error){note(error.message);}finally{event.target.value='';}});
+function chartPoints(svg){const row=lastReport?.results?.[+svg.dataset.chart];return row?.curve_points??row?.metrics?.sparkline??[];}
+function chartTime(svg,point,index,total){return point.time!=null&&Number.isFinite(+point.time)?+point.time:+svg.dataset.start+index*(+svg.dataset.end-+svg.dataset.start)/Math.max(1,total-1);}
+function showChartPoint(svg,index){
+  const points=chartPoints(svg);if(!points.length)return;
+  index=Math.max(0,Math.min(points.length-1,index));svg.dataset.selected=String(index);
+  const p=points[index],time=chartTime(svg,p,index,points.length);
+  const x=14+Math.max(0,Math.min(1,(time-svg.dataset.start)/(svg.dataset.end-svg.dataset.start)))*472;
+  const y=106-(p.price-svg.dataset.low)*74/svg.dataset.span,marker=svg.querySelector('.curve-cursor');
+  if(marker){marker.removeAttribute('hidden');const line=marker.querySelector('line'),circle=marker.querySelector('circle');line.setAttribute('x1',x);line.setAttribute('x2',x);circle.setAttribute('cx',x);circle.setAttribute('cy',y);}
+  const label=`${p.day} UTC · 成交价 ${money(p.price)} · 成交量 ${Number(p.volume).toLocaleString()}`;
+  svg.parentElement.querySelector('.spark-tip').textContent=label;svg.setAttribute('aria-label',label+'；左右箭头切换日期');
+}
+function pointFromPointer(event){const svg=event.target.closest('[data-chart]');if(!svg)return;const points=chartPoints(svg);if(!points.length)return;const box=svg.getBoundingClientRect();const ratio=Math.max(0,Math.min(1,((event.clientX-box.left)/Math.max(1,box.width)*500-14)/472));const time=+svg.dataset.start+ratio*(svg.dataset.end-svg.dataset.start);let index=0;points.forEach((p,i)=>{if(Math.abs(chartTime(svg,p,i,points.length)-time)<Math.abs(chartTime(svg,points[index],index,points.length)-time))index=i;});showChartPoint(svg,index);}
+$('#cards').addEventListener('pointermove',pointFromPointer);
+$('#cards').addEventListener('pointerdown',pointFromPointer);
+$('#cards').addEventListener('focusin',event=>{if(event.target.matches('[data-chart]'))showChartPoint(event.target,+event.target.dataset.selected||0);});
+$('#cards').addEventListener('keydown',event=>{const svg=event.target.closest('[data-chart]');if(!svg||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const points=chartPoints(svg);const current=+svg.dataset.selected||0;showChartPoint(svg,event.key==='Home'?0:event.key==='End'?points.length-1:current+(event.key==='ArrowRight'?1:-1));});
+refresh();
+</script>
+</body>
+</html>

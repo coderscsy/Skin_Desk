@@ -1,4 +1,16 @@
 .venv
+dist
+release
+runtime
+.git
+.codex
+.agents
+steamguard.json
+*.maFile
+operations.json
+price_cache.json
+launcher.py
+start.bat
 __pycache__
 *.pyc
 data
@@ -7,6 +19,7 @@ steam_login.json
 watchlist.json
 settings.json
 config.json
+recommendations.sqlite3*
 启动倒货台.bat
 test_*.py
 .claude

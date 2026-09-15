@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skin Desk v0.5.0 使用说明</title>
+<style>
+:root{color-scheme:light dark;--bg:#edf3fa;--panel:#fff;--ink:#233850;--muted:#536d88;--line:#d4e0ef;--accent:#2463eb}@media(prefers-color-scheme:dark){:root{--bg:#0b1118;--panel:#151f2b;--ink:#d7e2ee;--muted:#9ab0c6;--line:#2a3b4f;--accent:#7fbbff}}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 "Segoe UI","Microsoft YaHei",sans-serif}main{max-width:960px;margin:32px auto;padding:0 20px}section{padding:24px;background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:18px 0}h1{font-size:32px;margin:0}h2{font-size:21px;margin:0 0 12px}a{color:var(--accent)}code{padding:2px 6px;background:var(--bg);border-radius:4px;overflow-wrap:anywhere}p{margin:10px 0}.muted{color:var(--muted)}li{margin:7px 0}.warning{border-left:4px solid #d89125;padding-left:14px}@media(max-width:600px){main{margin:20px auto}section{padding:18px}h1{font-size:27px}}
+</style>
+<main>
+<h1>Skin Desk v0.5.0</h1><p class="muted">Windows免安装版 · 库存管理与跨平台入手研究</p>
+<section><h2>第一次使用，只需三步</h2><ol><li>对ZIP右键选择<strong>全部解压</strong>。</li><li>双击<code>start.bat</code>或<code>启动倒货台.bat</code>。</li><li>等待浏览器打开，或手动访问<a href="http://127.0.0.1:8777">http://127.0.0.1:8777</a>。</li></ol><p>适用于Windows 10/11 64位。windows-x64包已包含Python和依赖，不需要安装或输入命令。请保留启动窗口，关闭后程序停止。</p><p class="warning">不要直接在压缩包里运行，不要单独拖出启动文件。源码ZIP不含运行环境。</p></section>
+<section><h2>库存与定时上架</h2><ol><li>在主页登录自己的Steam账号。</li><li>从库存选择游戏和商品，填写成本、数量和上架价。</li><li>核对后再上架或同步。</li></ol><p>定时上架需要程序持续运行、电脑不休眠、网络和登录有效。实际解锁时间以Steam和平台提示为准。</p></section>
+<section><h2>推荐页怎么用</h2><ol><li>选择游戏，填写每个商品预算及购入价范围。</li><li>折扣使用比例：<code>0.85 = 8.5折</code>，允许0.1到1；压力折扣可以留空。</li><li>按需配置自己的BUFF Cookie，或停用BUFF。</li><li>点击<strong>刷新报价并分析TOP 10</strong>，报价先出现，曲线随后更新。</li><li>查看“可考虑／建议观望／数据不足”及理由，悬浮、触摸或方向键查看每日价量。</li></ol><p>当前折扣优先，不默认强制历史筛选，填写条件会记忆。曲线统计已结束的UTC日，当日历史可复用；报价每轮重新获取。</p><p class="warning">结论不保证一周后盈利。最低价不保证成交，Steam钱包余额不等于现金利润；结果仅覆盖本轮候选。</p></section>
+<section><h2>BUFF Cookie与保护</h2><p>登录buff.163.com → F12 → 网络 → 刷新 → 点选网站请求 → 标头 → <strong>请求标头里的Cookie</strong>。复制完整值到程序，不要复制响应Set-Cookie，不要发给别人。</p><p>保存不立即联网。每轮最多2次、每小时6次、滚动24小时24次，请求结束后至少间隔30秒，失败计数。429至少等24小时，登录或验证问题先在官网处理。重启不清额度，限额也不保证免于风控。</p></section>
+<section><h2>旧版升级：先备份，再迁移</h2><ol><li><strong>先暂停或取消不想继续的旧定时任务，再关闭旧程序。</strong></li><li>备份旧目录，新版解压到新的空文件夹。</li><li>新目录创建<code>data</code>，复制自己的secret.json、steam_login.json、watchlist.json、settings.json、operations.json、price_cache.json及已有recommendations.sqlite3。</li><li>停止旧程序后若仍有数据库同名前缀的-wal等文件，保留整组备份。maFile自己保管并检查新路径。</li><li>启动新版核对数据，再恢复需要的定时任务。</li></ol><p class="warning">迁移保留旧定时任务，启动后可能执行。含Cookie、密码、令牌和个人数据的文件夹不可上传或转发。原先使用自定义数据路径的，从真实数据目录迁移。</p></section>
+<section><h2>遇到问题</h2><ul><li>缺少Python或runtime：确认选择windows-x64包并全部解压。</li><li>8777端口占用：先关闭旧倒货台，不要结束不认识的进程。</li><li>价格正常但曲线失败：两者接口不同，历史失败不等于账号被冻结。</li><li>限流或网络错误：按对应提示处理，不要频繁点击。</li><li>安全警告：核对来源及SHA256，不要关闭防护。</li></ul><p>完整说明见<code>docs/quick-start.md</code>。本页可离线打开，免安装包首次启动不下载依赖，市场查询仍需要联网。</p><p class="muted">发布检查限于离线源码、启动入口、依赖和包内容；不使用账号实测交易，不保证平台接口一直可用。本项目与Valve、Steam、网易BUFF无官方关联。</p></section>
+</main></html>

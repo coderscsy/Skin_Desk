@@ -503,17 +503,33 @@ class SteamSession:
         self._mint_web_cookies()
         self._save()
 
-    def authenticated_get(self, url, **kwargs):
+    def authenticated_get(self, url, cancel=None, **kwargs):
         """账号读取统一入口：会话失效时续期并只重试一次。"""
+        def check_cancel(response=None):
+            if cancel is not None and cancel.is_set():
+                if response is not None:
+                    response.close()
+                raise InterruptedError("扫描已停止")
+        check_cancel()
         if self.access_token or self.refresh_token or self._has_cookies():
             self.ensure_ready()
+        check_cancel()
         response = self.session.get(url, **kwargs)
+        check_cancel(response)
+        # A rejected/rate-limited scan is not permission to rebuild credentials.
+        if response.status_code == 429 or (cancel is not None and response.status_code == 403):
+            return response
         if not self._read_response_needs_login(response):
             return response
         if not self.access_token and not self.refresh_token:
             return response
+        check_cancel(response)
+        response.close()
         self._renew_web_session_for_read()
-        return self.session.get(url, **kwargs)
+        check_cancel()
+        response = self.session.get(url, **kwargs)
+        check_cancel(response)
+        return response
 
     # -------------------- 库存 / 上架 -------------------- #
     def _inventory_raw(self, appid, contextid):
