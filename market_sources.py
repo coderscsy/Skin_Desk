@@ -3,7 +3,9 @@ import html
 import json
 import math
 import re
+import threading
 import time
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from urllib.parse import quote
@@ -14,11 +16,111 @@ from buff_access import BuffAccessError
 
 
 class SourceError(Exception):
-    def __init__(self, source, message, retry_after=0, http_status=None):
+    def __init__(self, source, message, retry_after=0, http_status=None, details=None):
         super().__init__(message)
         self.source = source
         self.retry_after = retry_after
         self.http_status = http_status
+        self.details = dict(details or {})
+
+
+class SteamSearchGate:
+    """One process-wide queue for search requests and their cache publication."""
+    def __init__(self, minimum_interval=2.0, clock=None, wall_clock=None, sleep=None):
+        self.lock = threading.RLock()
+        self.minimum_interval = minimum_interval
+        self.clock = clock or time.monotonic
+        self.wall_clock = wall_clock or time.time
+        self.sleep = sleep or time.sleep
+        self.last_finished = None
+        self.cooldown_until = 0
+        self.incident = {}
+
+    @contextmanager
+    def serialized(self, cancel=None):
+        if cancel is None:
+            self.lock.acquire()
+        else:
+            while not cancel.is_set():
+                if self.lock.acquire(timeout=0.1):
+                    break
+            else:
+                raise InterruptedError('扫描已停止')
+        try:
+            if cancel is not None and cancel.is_set():
+                raise InterruptedError('扫描已停止')
+            yield
+        finally:
+            self.lock.release()
+
+    def check(self, external_until=0):
+        until = max(self.cooldown_until, external_until)
+        remaining = until - self.wall_clock()
+        if remaining <= 0:
+            return
+        details = dict(self.incident) if self.cooldown_until >= external_until else {}
+        details['retry_at'] = until
+        retry_after = math.ceil(remaining)
+        if details.get('http_status') == 429:
+            origin = str(details.get('appid')) + ' / ' + str(details.get('query'))
+            basis = ('服务端 Retry-After' if details.get('wait_source') == 'Retry-After'
+                     else '服务端未提供有效 Retry-After，程序保护等待')
+            message = ('Steam 搜索实际返回 HTTP 429；首次触发：' + origin
+                       + '；' + basis + '，剩余 ' + str(retry_after) + ' 秒')
+        else:
+            message = ('Steam 搜索处于先前请求留下的保护等待，原触发来源未记录；剩余 '
+                       + str(retry_after) + ' 秒，未再次请求 Steam')
+        raise SourceError('SteamSearch', message, retry_after,
+                          details.get('http_status'), details)
+
+    def before_request(self, cancel=None, external_until=0):
+        while True:
+            if cancel is not None and cancel.is_set():
+                raise InterruptedError('扫描已停止')
+            self.check(external_until)
+            delay = (0 if self.last_finished is None else
+                     self.last_finished + self.minimum_interval - self.clock())
+            if delay <= 0:
+                return
+            if cancel is None:
+                self.sleep(delay)
+            elif cancel.wait(min(delay, 0.2)):
+                raise InterruptedError('扫描已停止')
+
+    def finished(self):
+        self.last_finished = self.clock()
+
+    def record_limit(self, response, appid, query, language, start):
+        now = self.wall_clock()
+        raw = response.headers.get('Retry-After')
+        seconds, basis = None, 'fallback'
+        if raw is not None:
+            try:
+                numeric = float(raw)
+                if math.isfinite(numeric) and numeric >= 0:
+                    seconds = max(1, math.ceil(numeric))
+            except (ValueError, TypeError, OverflowError):
+                pass
+            if seconds is None:
+                try:
+                    seconds = max(1, math.ceil(parsedate_to_datetime(raw).timestamp() - now))
+                except (ValueError, TypeError, OverflowError, AttributeError):
+                    pass
+            if seconds is not None:
+                basis = 'Retry-After'
+        seconds = 1800 if seconds is None else seconds
+        self.cooldown_until = max(self.cooldown_until, now + seconds)
+        self.incident = {
+            'http_status': 429, 'endpoint': 'https://steamcommunity.com/market/search/render/',
+            'appid': int(appid), 'query': str(query), 'language': language, 'start': int(start),
+            'triggered_at': now, 'retry_at': self.cooldown_until, 'wait_source': basis,
+        }
+        # Public request identity only: never log headers, cookies or response bodies.
+        print('[Steam 搜索限流] ' + json.dumps(self.incident, ensure_ascii=False))
+
+    def succeeded(self):
+        self.cooldown_until = 0
+        self.incident = {}
 
 
 def number(value, default=None):

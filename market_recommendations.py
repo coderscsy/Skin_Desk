@@ -579,7 +579,12 @@ class RecommendationService:
 
     def run(self, opts):
         buff_batch, adapters = None, None
+        candidates, ranked, excluded = [], [], []
         try:
+            self.check_cancel()
+            ready = getattr(self.steam_search, 'check_ready', None)
+            if callable(ready):
+                ready()
             buff_batch = self.buff_access.begin_batch()
             adapters = MarketSources(self.store, self.pause, buff_access=self.buff_access,
                                      buff_batch=buff_batch, cancel=self.cancel)
@@ -658,6 +663,9 @@ class RecommendationService:
                     raise
                 except Exception as error:
                     self.check_cancel()
+                    if (isinstance(error, SourceError) and error.source == 'SteamSearch'
+                            and error.retry_after > 0):
+                        raise
                     ranked[:] = [row for row in ranked if row['market_hash_name'] != name]
                     reason = str(error) if isinstance(error, (ValueError, SourceError)) else '数据源暂不可用，稍后重试'
                     excluded.append({'market_hash_name': name, 'reason': reason,
@@ -670,6 +678,25 @@ class RecommendationService:
                         qualified=len(ranked), finished_at=time.time())
         except Cancelled:
             self.update(state='cancelled', message='已停止扫描，保留已完成的分析', finished_at=time.time())
+        except SourceError as error:
+            if error.source == 'SteamSearch' and error.retry_after > 0:
+                completed = int(self.job.get('completed') or 0)
+                pending = [{
+                    'market_hash_name': name,
+                    'reason': '等待重新查询：本轮最低价尚未获取，未判定为不符合筛选条件',
+                    'steam_url': 'https://steamcommunity.com/market/listings/'
+                                 + str(opts['appid']) + '/' + quote(name, safe=''),
+                } for name in candidates[completed:]]
+                self.update(
+                    state='cooldown', pending=pending, qualified=len(ranked),
+                    retry_at=error.details.get('retry_at') or time.time() + error.retry_after,
+                    steam_diagnostic=error.details,
+                    message=str(error) + '。已暂停整批 Steam 查询，保留已完成结果；'
+                            + ('其余商品等待重新查询。' if candidates else '未开始访问购入平台，不消耗本轮采集额度。')
+                            + '冷却结束后请手动重新扫描，不会自动重试。',
+                    finished_at=time.time())
+            else:
+                self.update(state='failed', message='扫描未完成：' + str(error), finished_at=time.time())
         except Exception:
             self.update(state='failed', message='扫描未完成，请检查平台状态后重试', finished_at=time.time())
         finally:

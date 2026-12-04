@@ -128,6 +128,8 @@ PRICE_CACHE = {}          # name -> {lowest, median, volume, error, ts}
 PRICE_OVERVIEW_COOLDOWN_UNTIL = 0
 MARKET_SEARCH_COOLDOWN_UNTIL = 0
 MARKET_SEARCH_CACHE = {}
+from market_sources import SourceError, SteamSearchGate
+MARKET_SEARCH_GATE = SteamSearchGate()
 HISTORY_CACHE = {}        # (appid, name) -> {points, ts, error, cooldown_until}
 _steam_client = None      # 复用的 steampy 客户端（仅旧的“送出/发货”用）
 
@@ -297,6 +299,7 @@ def _store_price_result(key, result, previous=None):
         keep = dict(previous)
         keep.update({
             "error": result.get("error"),
+            "detail": result.get("detail"),
             "ts": result["ts"],
             "stale": True,
             "last_success_ts": previous.get("last_success_ts") or previous.get("ts"),
@@ -360,7 +363,33 @@ def recommendation_steam_lock(cancel=None):
 
 def search_steam_market_candidates(query, selected_appid, start=0, count=10,
                                    language='schinese', cancel=None, request_pause=None,
-                                   force_refresh=False):
+                                   force_refresh=False, fresh_since=None, raise_on_rate_limit=False):
+    """Serialize all price/search callers, including cache publication and deduplication."""
+    if force_refresh and fresh_since is None:
+        fresh_since = time.time()
+    try:
+        with MARKET_SEARCH_GATE.serialized(cancel):
+            if raise_on_rate_limit:
+                MARKET_SEARCH_GATE.check(MARKET_SEARCH_COOLDOWN_UNTIL)
+            return _search_steam_market_candidates(
+                query, selected_appid, start, count, language, cancel, request_pause,
+                force_refresh, fresh_since)
+    except SourceError as error:
+        if error.source != 'SteamSearch' or raise_on_rate_limit:
+            raise
+        key = (int(selected_appid), _market_name_key(str(query or '').strip()),
+               max(0, int(start)), max(1, min(10, int(count))))
+        if language == 'english':
+            key += (language,)
+        cached = MARKET_SEARCH_CACHE.get(key)
+        if cached and not force_refresh:
+            return cached['results'], cached['total_count'], str(error) + '；当前显示缓存结果', True
+        return [], 0, str(error), False
+
+
+def _search_steam_market_candidates(query, selected_appid, start=0, count=10,
+                                    language='schinese', cancel=None, request_pause=None,
+                                    force_refresh=False, fresh_since=None):
     """在用户选定的游戏市场中按名称搜索，并返回标准商品链接。"""
     global MARKET_SEARCH_COOLDOWN_UNTIL
     query = str(query or "").strip()
@@ -374,13 +403,10 @@ def search_steam_market_candidates(query, selected_appid, start=0, count=10,
     if cancel is not None and cancel.is_set():
         raise InterruptedError('扫描已停止')
     cached = MARKET_SEARCH_CACHE.get(cache_key)
-    if not force_refresh and cached and time.time() - cached["ts"] <= 60:
+    if (cached and 0 <= time.time() - cached["ts"] <= 60
+            and (not force_refresh or (fresh_since is not None and cached["ts"] >= fresh_since))):
         return cached["results"], cached["total_count"], None, True
-    if MARKET_SEARCH_COOLDOWN_UNTIL > time.time():
-        retry_after = int(MARKET_SEARCH_COOLDOWN_UNTIL - time.time())
-        if cached and not force_refresh:
-            return cached["results"], cached["total_count"], f"Steam 限流，当前显示缓存结果，约 {retry_after} 秒后可重试", True
-        return [], 0, f"Steam 市场搜索限流冷却中，约 {retry_after} 秒后可重试", False
+    MARKET_SEARCH_GATE.check(MARKET_SEARCH_COOLDOWN_UNTIL)
 
     params = {
         "q": query,
@@ -402,35 +428,39 @@ def search_steam_market_candidates(query, selected_appid, start=0, count=10,
             request_pause()
         if cancel is not None and cancel.is_set():
             raise InterruptedError('扫描已停止')
-        if market_session is STEAM.session:
-            with recommendation_steam_lock(cancel):
+        MARKET_SEARCH_GATE.before_request(cancel, MARKET_SEARCH_COOLDOWN_UNTIL)
+        try:
+            if market_session is STEAM.session:
+                with recommendation_steam_lock(cancel):
+                    response = market_session.get(
+                        "https://steamcommunity.com/market/search/render/",
+                        params=params,
+                        headers={"Referer": "https://steamcommunity.com/market/search"},
+                        timeout=(4, 8) if cancel is not None else (5, 12),
+                    )
+            else:
                 response = market_session.get(
                     "https://steamcommunity.com/market/search/render/",
                     params=params,
-                    headers={"Referer": "https://steamcommunity.com/market/search",
-                             **({"Cache-Control": "no-cache"} if force_refresh else {})},
-                    timeout=(4, 8) if cancel is not None else 20,
+                    headers={"Referer": "https://steamcommunity.com/market/search"},
+                    timeout=(4, 8) if cancel is not None else (5, 12),
                 )
-        else:
-            response = market_session.get(
-                "https://steamcommunity.com/market/search/render/",
-                params=params,
-                headers={"Referer": "https://steamcommunity.com/market/search",
-                         **({"Cache-Control": "no-cache"} if force_refresh else {})},
-                timeout=(4, 8) if cancel is not None else 20,
-            )
+        finally:
+            MARKET_SEARCH_GATE.finished()
+        if response.status_code == 429:
+            MARKET_SEARCH_GATE.record_limit(response, selected_appid, query, language, start)
+            MARKET_SEARCH_COOLDOWN_UNTIL = MARKET_SEARCH_GATE.cooldown_until
+            response.close()
+            MARKET_SEARCH_GATE.check(MARKET_SEARCH_COOLDOWN_UNTIL)
         if cancel is not None and cancel.is_set():
             response.close()
             raise InterruptedError('扫描已停止')
-        if response.status_code == 429:
-            MARKET_SEARCH_COOLDOWN_UNTIL = time.time() + 1800
-            if cached and not force_refresh:
-                return cached["results"], cached["total_count"], "Steam 限流，当前显示缓存结果，30 分钟后可重试", True
-            return [], 0, "Steam 市场搜索触发限流，30 分钟后可重试", False
         if response.status_code != 200:
             return [], 0, f"Steam 市场搜索返回 HTTP {response.status_code}", False
+        MARKET_SEARCH_GATE.succeeded()
+        MARKET_SEARCH_COOLDOWN_UNTIL = 0
         payload = response.json()
-    except InterruptedError:
+    except (InterruptedError, SourceError):
         raise
     except Exception as e:
         if cached and not force_refresh:
@@ -914,7 +944,7 @@ def fetch_listing_page_price(name, appid, original_error):
                 f"https://steamcommunity.com/market/listings/{appid}/{quote(name, safe='')}",
                 params={"l": "english"},
                 headers={"Referer": "https://steamcommunity.com/market/"},
-                timeout=20)
+                timeout=(5, 12))
         if r.status_code != 200:
             return {"error": original_error or f"page_http_{r.status_code}"}
         page_price = parse_listing_page_price(r.text)
@@ -1007,13 +1037,15 @@ def fetch_new_market_price(name, appid):
 
 
 def fetch_steam_price(name, appid=None, force_refresh=False, cancel=None,
-                      request_pause=None, include_buff=True):
+                      request_pause=None, include_buff=True, fresh_since=None,
+                      raise_on_rate_limit=False):
     appid = int(appid or CONFIG["appid"])
     # 与“添加物品 -> 搜索商品”复用同一个已验证可用的 search/render 数据源。
     # 只接受 appid 和英文市场名完全匹配的结果，避免模糊搜索串价。
     results, _total_count, search_warning, cached = search_steam_market_candidates(
         name, appid, start=0, count=10, language='schinese',
-        force_refresh=force_refresh, cancel=cancel, request_pause=request_pause
+        force_refresh=force_refresh, cancel=cancel, request_pause=request_pause,
+        fresh_since=fresh_since, raise_on_rate_limit=raise_on_rate_limit
     )
     expected = _market_name_key(name)
     exact = next((row for row in results
@@ -1023,7 +1055,7 @@ def fetch_steam_price(name, appid=None, force_refresh=False, cancel=None,
         localized_name = str(exact.get("name") or "").strip()
         result = {
             "lowest": float(exact["sell_price"]),
-            "volume": str(exact.get("sell_listings") or ""),
+            "volume": str(exact["sell_listings"]) if exact.get("sell_listings") is not None else "",
             "price_text": exact.get("sell_price_text") or f"¥{float(exact['sell_price']):.2f}",
             "price_currency": 23,
             "price_currency_name": "CNY",
@@ -1043,11 +1075,24 @@ def fetch_steam_price(name, appid=None, force_refresh=False, cancel=None,
         }
         if search_warning:
             result["detail"] = search_warning
+            if max(MARKET_SEARCH_COOLDOWN_UNTIL, MARKET_SEARCH_GATE.cooldown_until) > time.time():
+                result["error"] = "rate_limited"
+        fallback_fn = globals().get("fetch_listing_page_price")
+        if not raise_on_rate_limit and cancel is None and callable(fallback_fn):
+            page_result = fallback_fn(name, appid, result.get("error"))
+            if isinstance(page_result, dict) and (
+                page_result.get("lowest") is not None or page_result.get("price_text")
+            ):
+                page_result.setdefault("observed_at", time.time())
+                if search_warning and not page_result.get("detail"):
+                    page_result["detail"] = search_warning
+                result = page_result
     return attach_buff_reference(result, name, appid) if include_buff else result
 
 
 def price_refresher():
     """后台线程：轮流刷新过期价格，单条之间留间隔以防限流。"""
+    time.sleep(5)
     while True:
         try:
             with LOCK:
@@ -1500,7 +1545,7 @@ def api_price_history():
             r = STEAM.authenticated_get("https://steamcommunity.com/market/pricehistory/",
                                         params={"appid": appid, "market_hash_name": name},
                                         headers={"Referer": f"https://steamcommunity.com/market/listings/{appid}/{quote(name, safe='')}"},
-                                        timeout=25)
+                                        timeout=(5, 15))
             if r.status_code in (401, 403):
                 raise NeedAuth("Steam 会话已失效，请重新登录")
             if r.status_code == 429:
@@ -2224,6 +2269,10 @@ def api_set_secret():
 
     CONFIG.update(updates)
     apply_steam_proxy()
+    if "steam_proxy" in updates or "steam_ssl_verify" in updates:
+        global MARKET_SEARCH_COOLDOWN_UNTIL
+        MARKET_SEARCH_COOLDOWN_UNTIL = 0
+        MARKET_SEARCH_GATE.cooldown_until = 0
     _steam_client = None    # 凭据变了，下次操作重新登录
     return api_get_secret()
 
@@ -2350,6 +2399,7 @@ def recommendation_steam_search(name, appid, cancel=None, aliases=(), request_pa
 
     if cancel is not None and cancel.is_set():
         raise InterruptedError('扫描已停止')
+    MARKET_SEARCH_GATE.check(MARKET_SEARCH_COOLDOWN_UNTIL)
     recent_rows = []
     for key, cache in tuple(MARKET_SEARCH_CACHE.items())[-256:]:
         if (key[0] == int(appid) and 0 <= time.time() - cache.get('ts', 0) <= 1800
@@ -2362,7 +2412,8 @@ def recommendation_steam_search(name, appid, cancel=None, aliases=(), request_pa
     # Same primary path and Chinese search parameters as the original price table.
     primary = fetch_steam_price(
         name, appid, force_refresh=fresh_since is not None, cancel=cancel,
-        request_pause=request_pause, include_buff=False)
+        request_pause=request_pause, include_buff=False, fresh_since=fresh_since,
+        raise_on_rate_limit=True)
     if cancel is not None and cancel.is_set():
         raise InterruptedError('扫描已停止')
     if not primary.get('error'):
@@ -2374,6 +2425,8 @@ def recommendation_steam_search(name, appid, cancel=None, aliases=(), request_pa
                          'observed_at': primary.get('observed_at') or 0}])
         if found:
             return found
+        raise ValueError('Steam 已精确匹配当前商品，但没有通过币种、卖单数量或时效校验的人民币报价；'
+                         '不是名称未找到，未重复搜索其他语言或分页')
     if primary.get('detail'):
         raise ValueError('Steam 最低价查询未成功，历史曲线状态与此独立：' + str(primary['detail']))
     plans = [(name, 'english', 0)]
@@ -2388,7 +2441,8 @@ def recommendation_steam_search(name, appid, cancel=None, aliases=(), request_pa
         query, language, start = plans[index]
         rows, total, warning, cached = search_steam_market_candidates(
             query, appid, start=start, count=10, language=language,
-            cancel=cancel, request_pause=request_pause, force_refresh=fresh_since is not None)
+            cancel=cancel, request_pause=request_pause, force_refresh=fresh_since is not None,
+            fresh_since=fresh_since, raise_on_rate_limit=True)
         if cancel is not None and cancel.is_set():
             raise InterruptedError('扫描已停止')
         key = (int(appid), _market_name_key(query), start, 10)
@@ -2404,6 +2458,9 @@ def recommendation_steam_search(name, appid, cancel=None, aliases=(), request_pa
             plans.append((name, 'english', 10))
         index += 1
     raise ValueError('Steam 在同一游戏内规范化名称并补查英文、可用中文名称及分页后，仍无有效人民币卖单；请打开官方链接核对，未套用其他商品价格')
+
+
+recommendation_steam_search.check_ready = lambda: MARKET_SEARCH_GATE.check(MARKET_SEARCH_COOLDOWN_UNTIL)
 
 
 def recommendation_steam_get(url, cancel=None, **kwargs):

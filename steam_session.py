@@ -256,7 +256,7 @@ class SteamSession:
         if not self._has_cookies():
             return {"valid": False, "reason": "no_cookie"}
         try:
-            r = self.session.get(f"{COMMUNITY}/my/", allow_redirects=False, timeout=12)
+            r = self.session.get(f"{COMMUNITY}/my/", allow_redirects=False, timeout=(5, 10))
             if r.status_code in (301, 302):
                 location = (r.headers.get("Location") or "").lower()
                 return {"valid": "login" not in location,
@@ -550,7 +550,7 @@ class SteamSession:
                 params["start_assetid"] = last
             for attempt in range(3):
                 try:
-                    r = self.authenticated_get(base, params=params, headers=headers, timeout=12)
+                    r = self.authenticated_get(base, params=params, headers=headers, timeout=(5, 12))
                 except Exception:
                     if attempt >= 2:
                         raise
@@ -646,7 +646,7 @@ class SteamSession:
         for _ in range(20):
             r = self.authenticated_get(f"{COMMUNITY}/market/mylistings/render/", params={
                 "query": "", "start": start, "count": 100,
-            }, headers={"Referer": f"{COMMUNITY}/market/"}, timeout=25)
+            }, headers={"Referer": f"{COMMUNITY}/market/"}, timeout=(5, 15))
             if r.status_code in (401, 403):
                 raise NeedAuth("市场会话已失效，请重新登录")
             if r.status_code != 200:
@@ -714,7 +714,7 @@ class SteamSession:
         self.ensure_ready()
         r = self.authenticated_get(f"{COMMUNITY}/market/mylistings/render/", params={
             "query": "", "start": 0, "count": 100,
-        }, headers={"Referer": f"{COMMUNITY}/market/"}, timeout=25)
+        }, headers={"Referer": f"{COMMUNITY}/market/"}, timeout=(5, 15))
         if r.status_code in (401, 403):
             raise NeedAuth("市场会话已失效，请重新登录")
         if r.status_code != 200:

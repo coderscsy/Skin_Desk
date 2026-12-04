@@ -85,7 +85,7 @@ const signedPct = value => value == null ? '--' : (+value>0?'+':'')+pct(value);
 const stampText = value => value ? new Date(value*1000).toLocaleString() : '--';
 const cardSignatures = new WeakMap();
 const safeLink = value => { try { const url=new URL(value); return url.protocol==='https:' ? esc(url.href) : '#'; } catch(_){return '#';} };
-let timer=null, lastReport=null, renderSignature='', generation=0, pollController=null;
+let timer=null, lastReport=null, renderSignature='', generation=0, pollController=null, steamCooldownTimer=null;
 function note(message){$('#notice').textContent=message||'';}
 async function api(path,opts={}){const controller=new AbortController();const external=opts.signal;const abort=()=>controller.abort();if(external?.aborted)abort();else external?.addEventListener('abort',abort,{once:true});const timeout=setTimeout(abort,12000);try{const response=await fetch(path,{...opts,signal:controller.signal,cache:'no-store'});let data;try{data=await response.json();}catch(_){throw Error('后端返回内容异常，请重启启动台后再试');}if(!response.ok)throw Error(data.error||(response.status===409?'另一个扫描正在运行或停止中，请先等待':'请求失败 HTTP '+response.status));return data;}catch(error){if(error.name==='AbortError'&&!external?.aborted)throw Error('本地接口响应超时，请稍后重试；没有自动重试平台请求');throw error;}finally{clearTimeout(timeout);external?.removeEventListener('abort',abort);}}
 function jsonRequest(method,body){return {method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)};}
@@ -151,7 +151,7 @@ document.querySelectorAll('.discount-combo').forEach(root=>{
   discountCombos.push({root,close,validate});validate();
 });
 document.addEventListener('pointerdown',event=>{discountCombos.forEach(c=>{if(!c.root.contains(event.target))c.close();});});
-function renderExcluded(){if(!$('#excludedDetails').open)return;$('#excluded').innerHTML=(lastReport?.excluded||[]).map(r=>`<tr><td>${esc(r.market_hash_name)}</td><td>${esc(r.reason)}</td><td>${r.steam_url?`<a href="${safeLink(r.steam_url)}" target="_blank" rel="noopener noreferrer">到 Steam 核对</a>`:''}</td></tr>`).join('');}
+function renderExcluded(){if(!$('#excludedDetails').open)return;$('#excluded').innerHTML=[...(lastReport?.pending||[]),...(lastReport?.excluded||[])].map(r=>`<tr><td>${esc(r.market_hash_name)}</td><td>${esc(r.reason)}</td><td>${r.steam_url?`<a href="${safeLink(r.steam_url)}" target="_blank" rel="noopener noreferrer">到 Steam 核对</a>`:''}</td></tr>`).join('');}
 $('#excludedDetails').addEventListener('toggle',renderExcluded);
 function spark(points,index){
   if(!points?.length)return '<div class="curve-empty">暂无可展示的成交曲线；报价和曲线状态分开显示，不用当前挂单价伪造成交历史。</div>';
@@ -174,7 +174,7 @@ function assessment(r){
   return `<section class="curve-assessment" data-state="${esc(a.state)}"><div class="assessment-head"><strong class="${a.state==='consider'?'good':a.state==='pending'?'muted':'warning'}">${esc(a.label)}</strong><span class="hint">${a.hold_days||lastReport?.options?.hold_days||7}天持有期 · 历史风险参考</span></div><div class="curve-metrics"><div><span>近7日成交价涨跌</span><b>${signedPct(m?.change7)}</b></div><div><span>日度波动</span><b>${pct(m?.volatility)}</b></div><div><span>30日内最大回撤</span><b>${pct(m?.drawdown)}</b></div><div><span>当前卖价所在区间</span><b>${position}</b></div><div><span>相比30日成交中位价</span><b>${signedPct(a.premium30)}</b></div><div><span>近7日 / 前7日成交量</span><b>${m?.volume_ratio7==null?'--':Number(m.volume_ratio7).toFixed(2)+'倍'}</b></div></div><ul class="assessment-reasons">${(a.reasons||[]).map(reason=>`<li>${esc(reason)}</li>`).join('')}</ul>${a.break_even_price!=null?`<p class="hint">余额回本所需买家售价 ${money(a.break_even_price)}；相对当前挂单价的回本跌幅空间 ${signedPct(a.break_even_drop)}（不含额外让价，不是保本保证）。</p>`:''}<p class="hint">结论只辅助判断，不默认排除商品；最低挂单不保证成交，历史走势不保证未来收益。</p></section>`;
 }
 function renderCards(rows,report){
-  if(!rows.length){$('#cards').innerHTML=`<div class="empty"><strong>${report.state==='running'?'正在收集数据与筛选':'暂无符合条件的商品'}</strong>查看平台状态与未入选原因。默认不强制历史筛选；可放宽价格或折扣条件。无有效当前报价时不会凑满十名。</div>`;return;}
+  if(!rows.length){$('#cards').innerHTML=report.state==='cooldown'?'<div class="empty"><strong>Steam 最低价查询已暂停</strong>这是共享搜索接口的冷却，不是所有商品都不符合条件。等待结束后手动重新扫描；不以旧报价冒充实时数据。</div>':`<div class="empty"><strong>${report.state==='running'?'正在收集数据与筛选':'暂无符合条件的商品'}</strong>查看平台状态与未入选原因。默认不强制历史筛选；可放宽价格或折扣条件。无有效当前报价时不会凑满十名。</div>`;return;}
   const now=Date.now()/1000;
   const markup=rows.map((r,i)=>{
     const stale=now-r.observed_at>1800;
@@ -206,6 +206,14 @@ function renderCards(rows,report){
   const keep=new Set(wanted);[...host.children].forEach(node=>{if(!keep.has(node))node.remove();});
   let cursor=host.firstChild;wanted.forEach(node=>{if(node===cursor)cursor=cursor.nextSibling;else host.insertBefore(node,cursor);});
 }
+function renderSteamCooldown(report){
+  clearTimeout(steamCooldownTimer);
+  if(report.state!=='cooldown')return;
+  const left=Math.max(0,Math.ceil(Number(report.retry_at||0)-Date.now()/1000));
+  $('#scan').disabled=left>0;
+  $('#statusText').textContent=(report.message||'Steam 搜索暂停')+(left>0?` 当前剩余 ${Math.floor(left/60)} 分 ${left%60} 秒；最早可重试 ${new Date(report.retry_at*1000).toLocaleString()}。`:' 等待时间已结束，可手动重新扫描；不会自动访问平台。');
+  if(left>0&&!document.hidden)steamCooldownTimer=setTimeout(()=>{if(lastReport?.id===report.id)renderSteamCooldown(lastReport);},1000);
+}
 function render(report){
   lastReport=report;
   const running=report.state==='running'||report.state==='stopping';
@@ -223,7 +231,8 @@ function render(report){
   renderBuff(report.buff_access);
   const sig=JSON.stringify([report.id,report.results_revision??report.updated_at??0,report.results?.length?true:report.state]);
   if(sig!==renderSignature){renderSignature=sig;renderCards(report.results||[],report);}
-  $('#excludedTitle').textContent=`未入选原因（${report.excluded?.length||0}）`;renderExcluded();
+  $('#excludedTitle').textContent=`未入选原因（${report.excluded?.length||0}）`+(report.pending?.length?` · 等待查询（${report.pending.length}）`:'');renderExcluded();
+  renderSteamCooldown(report);
 }
 async function refresh(){
   clearTimeout(timer);if(document.hidden)return;const version=++generation;const game=$('#game').value;
@@ -235,8 +244,8 @@ $('#enableAdvanced').addEventListener('change',()=>{$('#minDailyVolume').disable
 $('#filters').addEventListener('submit',async event=>{event.preventDefault();discountCombos.forEach(c=>c.validate());if(!event.target.reportValidity())return;note('');const body={};new FormData(event.target).forEach((v,k)=>{if(k==='advanced_filters')return;if(k==='rank_mode')body[k]=v;else if(k==='discount_ratio'||k==='stress_discount_ratio')body[k]=v.trim()===''?null:Number(v);else body[k]=+v;});body.advanced_filters=$('#enableAdvanced').checked;$('#scan').disabled=true;try{await api('/api/recommendations/scan',jsonRequest('POST',body));lastReport=null;await refresh();}catch(error){note(error.message);$('#scan').disabled=false;}});
 $('#cancel').addEventListener('click',async()=>{const button=$('#cancel');button.disabled=true;button.textContent='停止中…';clearTimeout(timer);++generation;pollController?.abort();try{const result=await api('/api/recommendations/cancel',jsonRequest('POST',{job_id:lastReport?.id}));if(lastReport)render({...lastReport,...result,revision_token:null});note('停止指令已提交，不再发起后续请求；已发送的请求收尾后结束。');await refresh();}catch(error){note(error.message);button.disabled=false;button.textContent='停止扫描';refresh();}});
 $('#game').addEventListener('change',()=>{renderSignature='';lastReport=null;note('');refresh();});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(timer);++generation;pollController?.abort();}else refresh();});
-window.addEventListener('pagehide',()=>{clearTimeout(timer);pollController?.abort();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(timer);clearTimeout(steamCooldownTimer);++generation;pollController?.abort();}else refresh();});
+window.addEventListener('pagehide',()=>{clearTimeout(timer);clearTimeout(steamCooldownTimer);pollController?.abort();});
 $('#theme').addEventListener('click',()=>{const t=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=t;try{localStorage.setItem('skindesk_theme',t);}catch(_){}});
 window.addEventListener('storage',event=>{if(event.key==='skindesk_theme')document.documentElement.dataset.theme=event.newValue||'dark';});
 function renderBuff(state){
