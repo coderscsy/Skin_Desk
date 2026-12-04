@@ -28,7 +28,7 @@
 
 如果只想运行，不需要克隆仓库：
 
-1. 到 [GitHub Releases](https://github.com/coderscsy/Skin_Desk/releases/latest) 下载 `SkinDesk-v0.5.0-windows-x64.zip`，不要选源码包。
+1. 到 [GitHub Releases](https://github.com/coderscsy/Skin_Desk/releases/latest) 下载 `SkinDesk-v0.5.1-windows-x64.zip`，不要选源码包。
 2. 右键 ZIP，选择“全部解压”。不要直接在压缩包里运行。
 3. 本包适用于 Windows 10/11 64 位，已包含 Python 和依赖，不需要自行安装或输入命令。
 4. 双击 `start.bat` 或 `启动倒货台.bat`。
@@ -89,7 +89,9 @@ http://127.0.0.1:8777
 
 ## 价格来源说明
 
-库存表与推荐页复用Steam市场搜索market/search/render，按游戏与英文市场名匹配。推荐页手动扫描要求本轮获取的报价，失败时不拿旧缓存冒充新报价；库存表可保留历史参考价并提示状态。
+库存表与推荐页复用 Steam 市场搜索 `market/search/render`，按游戏与英文市场名匹配。推荐页手动扫描要求本轮获取的报价，失败时不拿旧缓存冒充新报价；库存表在搜索接口触发 HTTP 429 或失败时，会自动降级读取 Steam 商品详情页（`market/listings/...`）并保留失败详情与历史参考价。
+
+在「账号设置」修改代理端口或 HTTPS 证书校验选项并保存后，会自动重置 30 分钟的 Steam 搜索限流冷却；若当前代理节点被 Steam 市场限流，切换节点后即可重新查询。
 
 成交曲线使用独立的market/pricehistory接口，沿用旧趋势页的会话恢复。币种不明、单件商品无历史、真实429分别处理；历史按已结束UTC日汇总，当日获取的日线可复用。
 
@@ -230,6 +232,7 @@ python test_multigame.py
 python test_price_fallback.py
 python test_sold_sync.py
 python test_partial_relist.py
+python test_steam_search_gate.py
 ```
 
 ## 风险提示
