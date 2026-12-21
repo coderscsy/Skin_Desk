@@ -4,7 +4,7 @@
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![Flask](https://img.shields.io/badge/Flask-3.x-000000?logo=flask)
-![License](https://img.shields.io/badge/License-MIT-green)
+![License](https://img.shields.io/badge/license-MITNC--1.0-red)
 
 ## 主要功能
 
@@ -243,4 +243,10 @@ Steam 接口和市场页面可能随时调整；批量市场操作可能触发�
 
 ## License
 
-本项目采用 [MIT License](LICENSE) 开源。
+本项目采用 [MITNC-1.0](LICENSE) 许可证，包含 Anthropic 排除条款。
+
+## MITNC-1.0 license notice
+
+Original work owned by coderscsy is licensed under [MIT + NO CLAUDE (MITNC-1.0)](LICENSE). Third-party components and assets retain their original licenses and notices. Permissions already granted for earlier releases remain in effect.
+
+MITNC-1.0 是包含 Anthropic 排除条款的自定义源码可用许可证，并非标准 MIT 或 OSI 认可的开源许可证。SPDX 标识为 `LicenseRef-MITNC-1.0`。第三方代码与素材保留原许可；本次变更不撤销先前版本已授予的权利。
